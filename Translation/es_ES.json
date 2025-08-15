@@ -1,0 +1,17 @@
+{"tallervehiculos": "TallerVehiculos",
+ "build-vehicles":"Fabrica vehículos",
+ "country-code":"Cód. País",
+ "creation-date":"Fecha Creación",
+ "default-odometer": "Odómetro por defecto",
+ "engine":"Motor",
+ "odometer":"Odómetro",
+ "manufacturer-code":"Cód. Fabricante",
+ "model":"Modelo",
+ "next-kilometers-maintenance":"Kms próximo mantenimiento",
+ "next-maintenance-date":"Fecha próximo mantenimiento",
+ "suspension-date":"Fecha Baja",
+ "vehicle-identication-number":"VIN",
+ "Vehicle":"Vehículo",
+ "Vehicles":"Vehículos",
+ "vehicle-registration-number":"Matrícula"
+}

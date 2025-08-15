@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ * @author Publio César Vázquez <cdad@multired.es>
+-->
+<view>
+    <columns>
+        <column name="trv_fabricavehiculos" title="build-vehicles" display="center" order="120">
+            <widget type="checkbox" fieldname="trv_fabricavehiculos"/>
+        </column>
+    </columns>
+    <rows>
+        <row type="status">
+            <option color="info" title="build-vehicles" fieldname="trv_fabricavehiculos">1</option>
+        </row>
+    </rows>
+</view>

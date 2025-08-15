@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ * @author Publio César Vázquez <cdad@multired.es>
+-->
+<table>
+    <column>
+        <name>trv_fabricavehiculos</name>
+        <type>boolean</type>
+        <null>NO</null>
+        <default>false</default>
+    </column>
+</table>
