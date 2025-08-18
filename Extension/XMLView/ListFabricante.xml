@@ -4,13 +4,13 @@
 -->
 <view>
     <columns>
-        <column name="trv_fabricavehiculos" title="build-vehicles" display="center" order="120">
+        <column name="trv_fabricavehiculos" title="build_vehicles" display="center" order="120">
             <widget type="checkbox" fieldname="trv_fabricavehiculos"/>
         </column>
     </columns>
     <rows>
         <row type="status">
-            <option color="info" title="build-vehicles" fieldname="trv_fabricavehiculos">1</option>
+            <option color="info" title="build_vehicles" fieldname="trv_fabricavehiculos">1</option>
         </row>
     </rows>
 </view>

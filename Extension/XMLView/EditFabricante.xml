@@ -5,7 +5,7 @@
 <view>
     <columns>
         <group name="data_extension" numcolumns="12">
-            <column name="trv_fabricavehiculos" title="build-vehicles" display="center" order="110">
+            <column name="trv_fabricavehiculos" title="build_vehicles" display="center" order="110">
                 <widget type="checkbox" fieldname="trv_fabricavehiculos" required="true">
                     <values title="no">0</values>
                     <values title="yes">1</values>
