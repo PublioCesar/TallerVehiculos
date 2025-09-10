@@ -16,6 +16,7 @@ class Init extends InitClass
     {
         // se ejecuta cada vez que carga FacturaScripts (si este plugin está activado).
         $this->loadExtension(new Extension\Controller\ListFabricante());
+        $this->loadExtension(new Extension\Controller\EditMaquinaAT());
     }
 
     public function uninstall(): void

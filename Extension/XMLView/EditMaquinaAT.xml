@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ * @author Publio César Vázquez <cdad@multired.es>
+-->
+<view>
+    <columns>
+        <group name="data" numcolumns="12">
+            <column name="manufacturer" overwrite="true" titleurl="ListFabricante" order="140">
+                <widget type="select" fieldname="codfabricante" onclick="EditFabricante">
+                </widget>
+            </column>
+            <column name="fabrication_date" display="right" order="143">
+                <widget type="date" fieldname="trv_fechafabricacion"/>
+            </column>
+            <column name="odometer_unit" display="left" order="146">
+                <widget type="select" fieldname="trv_unidadodometro" translate="true">
+                    <values title="kilometers_per_hour">Kmh</values>
+                    <values title="hours">horas</values>
+                    <values title="Miles_per_hour">Mph</values>
+                </widget>
+            </column>
+        </group>
+    </columns>
+</view>
