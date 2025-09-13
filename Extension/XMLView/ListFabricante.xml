@@ -3,6 +3,7 @@
  * @author Publio César Vázquez <cdad@multired.es>
 -->
 <view>
+    <!-- añade el campo (Fabrica vehículos) y colorea el fondo cuando es true -->
     <columns>
         <column name="trv_fabricavehiculos" title="build_vehicles" display="center" order="120">
             <widget type="checkbox" fieldname="trv_fabricavehiculos"/>

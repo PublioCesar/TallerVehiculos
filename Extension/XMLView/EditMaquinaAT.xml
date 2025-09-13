@@ -5,13 +5,16 @@
 <view>
     <columns>
         <group name="data" numcolumns="12">
+            <!-- vaciamos las opciones del select Fabricante -->
             <column name="manufacturer" overwrite="true" titleurl="ListFabricante" order="140">
                 <widget type="select" fieldname="codfabricante" onclick="EditFabricante">
                 </widget>
             </column>
+            <!-- añadimos el campo (Fecha fabricacion) -->
             <column name="fabrication_date" display="right" order="143">
                 <widget type="date" fieldname="trv_fechafabricacion"/>
             </column>
+            <!-- añadimos el campo (Odometro en) -->
             <column name="odometer_unit" display="left" order="146">
                 <widget type="select" fieldname="trv_unidadodometro" translate="true">
                     <values title="kilometers_per_hour">Kmh</values>

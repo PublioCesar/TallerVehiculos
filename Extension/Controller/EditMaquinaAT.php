@@ -44,6 +44,7 @@ class EditMaquinaAT
             // tu código aquí
             // loadData() se ejecuta tras el loadData() del controlador. Recibe los parámetros $viewName y $view.
 
+            // personalizamos rotulos de algunos campos y cargamos opciones del select fabricantes
             $column = $this->tab($viewName)->columnForField('nombre');
             if($column && $column->order) {
                 $column->title='vehicle';

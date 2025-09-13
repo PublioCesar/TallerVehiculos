@@ -21,6 +21,8 @@ class ListFabricante
         return function() {
             // tu código aquí
             // createViews() se ejecuta una vez realizado el createViews() del controlador.
+
+            //añadimos el filtro (Fabrica vehículos)
             $this->addFilterCheckbox('ListFabricante', 'trv_fabricavehiculos', 'build_vehicles', 'trv_fabricavehiculos');
         };
     }

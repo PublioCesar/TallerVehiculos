@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view>
+    <columns>
+        <column name="tuition" order="127">
+            <widget type="autocomplete" fieldname="idmaquina">
+                <values source="serviciosat_maquinas" fieldcode="idmaquina" fieldtitle="referencia"/>
+            </widget>
+        </column>
+        <column name="machine" overwrite="true" title="vehicle" order="130">
+            <widget type="autocomplete" fieldname="idmaquina">
+                <values source="serviciosat_maquinas" fieldcode="idmaquina" fieldtitle="nombre"/>
+            </widget>
+        </column>
+        <column name="odometer" display="right" order="132">
+            <widget type="text" fieldname="trv_odometro"/>
+        </column>
+        <column name="expected_departure_date" display="right" order="210">
+            <widget type="date" fieldname="trv_fechasalida"/>
+        </column>
+    </columns>
+</view>

@@ -4,6 +4,7 @@
  "creation-date":"Fecha Creación",
  "default-odometer": "Odómetro por defecto",
  "engine":"Motor",
+ "expected_departure_date":"Fecha prevista salida",
  "fabrication_date":"Fecha fabricación",
  "hours":"Horas",
  "kilometers_per_hour":"Kilómetros por hora",
