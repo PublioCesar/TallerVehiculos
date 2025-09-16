@@ -5,7 +5,7 @@
         <column name="name" overwrite="true" title="vehicle" order="110">
             <widget type="text" fieldname="nombre" />
         </column>
-        <column name="serial-number" overwrite="true" title="VIN" order="130">
+        <column name="serial-number" overwrite="true" title="vehicle_identication_number" order="130">
             <widget type="text" fieldname="numserie" />
         </column>
         <column name="reference" overwrite="true" title="tuition" order="140">

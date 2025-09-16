@@ -52,7 +52,7 @@ class EditMaquinaAT
 
             $column = $this->tab($viewName)->columnForField('numserie');
             if($column && $column->order) {
-                $column->title='VIN';
+                $column->title='vehicle_identication_number';
             }
 
             $column = $this->tab($viewName)->columnForField('referencia');

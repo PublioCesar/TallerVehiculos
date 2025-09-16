@@ -5,6 +5,7 @@ namespace FacturaScripts\Plugins\TallerVehiculos\Extension\Controller;
 use Closure;
 use FacturaScripts\Core\DbQuery;
 use FacturaScripts\Core\Base\DataBase\DataBaseWhere;
+use FacturaScripts\Core\Lib\ExtendedController\ListController;
 use FacturaScripts\Core\Tools;
 
 /**
