@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
- * @author Publio César Vázquez <cdad@multired.es>
+    Document   : fabricantes.xml
+    Plugin     : TallerVehiculos
+    Author     : Publio César Vázquez
+    Description: Add new field to structure for the fabricantes table.
 -->
 <table>
     <column>

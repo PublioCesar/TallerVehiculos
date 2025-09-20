@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Document   : EditServicioAT.xml
+    Plugin     : TallerVehiculos
+    Author     : Publio César Vázquez
+    Description: Customize and add new fields to the service editing form
+-->
 <view>
     <columns>
         <group name="data" overwrite="true" numcolumns="12">

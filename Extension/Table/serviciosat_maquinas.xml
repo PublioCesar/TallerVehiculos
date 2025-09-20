@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Document   : serviciosat_maquinas.xml
+    Plugin     : TallerVehiculos
+    Author     : Publio César Vázquez
+    Description: Add new fields to structure for the serviciosat_maquinas table.
+-->
 <table>
     <column>
         <name>trv_fechafabricacion</name>

@@ -28,13 +28,21 @@ use FacturaScripts\Dinamic\Model\AlbaranCliente;
 use FacturaScripts\Dinamic\Model\Cliente;
 use FacturaScripts\Dinamic\Model\FacturaCliente;
 use FacturaScripts\Dinamic\Model\PresupuestoCliente;
-use FacturaScripts\Plugins\Servicios\Model\ServicioAT;
-use FacturaScripts\Plugins\Servicios\Model\TrabajoAT;
-use FacturaScripts\Plugins\Servicios\Model\MaquinaAT;
+use FacturaScripts\Plugins\TallerVehiculos\Model\ServicioAT;
+use FacturaScripts\Dinamic\Model\TrabajoAT;
+use FacturaScripts\Dinamic\Model\MaquinaAT;
 
 /**
- * @author Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Description of ServiceToInvoice
+ * @author Carlos García Gómez           <carlos@facturascripts.com>
+ * 
+ * Plugin TallerVehiculos
+ * @author Publio César Vázquez          <cdad@multired.es>
+ * Personaliza Lib\ServiceToInvoice.php
+ * - En modo depósito, añade datos del servicio y el vehículo al campo observaciones del presupuesto, albarán y/o factura
+ * - añade traslado del descuento al generar el presupuesto, albarán y/o factura
  */
+
 class ServiceToInvoice
 {
     use ExtensionsTrait;
@@ -395,6 +403,11 @@ class ServiceToInvoice
         $newLine->cantidad = $work->cantidad;
         if ($work->precio) {
             $newLine->pvpunitario = $work->precio;
+        }
+
+        //añadimos el descuento
+        if ($work->trv_dtopor) {
+            $newLine->dtopor = $work->trv_dtopor;
         }
 
         if ($work->descripcion) {

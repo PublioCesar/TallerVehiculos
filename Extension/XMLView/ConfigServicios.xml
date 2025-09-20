@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Document   : ConfigServicios.xml
+    Plugin     : TallerVehiculos
+    Author     : Publio César Vázquez
+    Description: Add new fields to manage the Servicios and TallerVehiculos plugins.
+-->
 <view>
     <columns>
         <group name="services" numcolumns="12" valign="bottom">

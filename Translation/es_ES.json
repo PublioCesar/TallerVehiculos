@@ -33,14 +33,5 @@
  "tuition":"Matrícula",
  "Vehicle":"Vehículo",
  "Vehicles":"Vehículos",
- "vehicle_identication_number":"VIN",
- "country-code":"Cód. País",
- "creation-date":"Fecha Creación",
- "default-odometer": "Odómetro por defecto",
- "engine":"Motor",
- "manufacturer-code":"Cód. Fabricante",
- "next-kilometers-maintenance":"Kms próximo mantenimiento",
- "next-maintenance-date":"Fecha próximo mantenimiento",
- "suspension-date":"Fecha Baja",
- "vehicle-registration-number":"Matrícula"
+ "vehicle_identication_number":"VIN"
 }

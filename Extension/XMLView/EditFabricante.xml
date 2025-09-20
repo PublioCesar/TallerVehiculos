@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
- * @author Publio César Vázquez <cdad@multired.es>
+    Document   : EditFabricante.xml
+    Plugin     : TallerVehiculos
+    Author     : Publio César Vázquez
+    Description: Adds new field to the manufacturer editing form
 -->
 <view>
     <columns>

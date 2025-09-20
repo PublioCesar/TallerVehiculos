@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Document   : EditTrabajoAT.xml
+    Plugin     : TallerVehiculos
+    Author     : Publio César Vázquez
+    Description: Customize and add new fields to the job editing form
+-->
+<view>
+    <columns>
+        <group name="invoice" numcolumns="12">
+            <column name="quantity" overwrite="true" numcolumns="1" order="120">
+                <widget type="number" fieldname="cantidad"/>
+            </column>
+            <column name="price" overwrite="true" description="optional" order="130">
+                <widget type="money" fieldname="precio"/>
+            </column>
+            <column name="dto" display="right" order="135">
+                <widget type="percentage" fieldname="trv_dtopor"/>
+            </column>
+            <column name="action" overwrite="true" order="140">
+                <widget type="select" fieldname="estado" translate="true" required="true">
+                    <values/>
+                </widget>
+            </column>
+        </group>
+    </columns>
+</view>

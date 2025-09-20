@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Document   : ListMaquinaAT.xml
+    Plugin     : TallerVehiculos
+    Author     : Publio César Vázquez
+    Description: Customize fields to the machines list
+-->
 <view>
     <columns>
         <!-- renombra los títulos de varios campos -->

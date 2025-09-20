@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Document   : ListServicioAT.xml
+    Plugin     : TallerVehiculos
+    Author     : Publio César Vázquez
+    Description: Customize and add new fields to the services list
+-->
 <view>
     <columns>
         <column name="tuition" order="127">
