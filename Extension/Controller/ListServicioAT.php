@@ -21,8 +21,8 @@ namespace FacturaScripts\Plugins\TallerVehiculos\Extension\Controller;
 
 use Closure;
 use FacturaScripts\Core\DbQuery;
-use FacturaScripts\Core\Base\DataBase\DataBaseWhere;
-use FacturaScripts\Core\Tools;
+use FacturaScripts\Core\Tools;//
+use FacturaScripts\Core\Where;
 
 /**
  * Description of ListServicioAT
@@ -53,27 +53,27 @@ class ListServicioAT
             }
             // obtenemos los estados editables
             $valuesWhereEdit = [
-                ['label' => Tools::lang()->trans('only-active'), 'where' => [new DataBaseWhere('editable', true)]],
-                ['label' => '------', 'where' => [new DataBaseWhere('editable', true)]],
+                ['label' => Tools::lang()->trans('only-active'), 'where' => [Where::column('editable', true)]],
+                ['label' => '------', 'where' => [Where::column('editable', true)]],
             ];
             foreach ($this->getServiceStatus() as $estado) {
                 if ($estado->editable) {
                     $valuesWhereEdit[] = [
                         'label' => $estado->nombre,
-                        'where' => [new DataBaseWhere('idestado', $estado->id)]
+                        'where' => [Where::column('idestado', $estado->id)]
                     ];
                 }
             }
             // obtenemos los estados no editables
             $valuesWhereNoEdit = [
-                ['label' => Tools::lang()->trans('only-closed'), 'where' => [new DataBaseWhere('editable', false)]],
-                ['label' => '------', 'where' => [new DataBaseWhere('editable', false)]],
+                ['label' => Tools::lang()->trans('only-closed'), 'where' => [Where::column('editable', false)]],
+                ['label' => '------', 'where' => [Where::column('editable', false)]],
             ];
             foreach ($this->getServiceStatus() as $estado) {
                 if (false === $estado->editable) {
                     $valuesWhereNoEdit[] = [
                         'label' => $estado->nombre,
-                        'where' => [new DataBaseWhere('idestado', $estado->id)]
+                        'where' => [Where::column('idestado', $estado->id)]
                     ];
                 }
             }

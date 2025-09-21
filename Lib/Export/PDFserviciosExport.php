@@ -22,6 +22,7 @@ namespace FacturaScripts\Plugins\TallerVehiculos\Lib\Export;
 use FacturaScripts\Core\Lib\Export\PDFExport;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\ServicioAT;
+use FacturaScripts\Plugins\TallerVehiculos\Model\ServicioAT as ModelServicioAT;
 
 /**
  * Description of PDFserviciosExport
@@ -116,7 +117,7 @@ class PDFserviciosExport extends PDFExport
      * @param string $title
      * @param array $data
      */
-    protected function printTableSection($title, $data)
+    protected function printTableSection(string $title, array $data): void
     {
         if ($title === 'machines' && Tools::settings('servicios', 'trv_imprimircomodeposito', false)){
             $this->pdf->ezText("\n", self::FONT_SIZE - 5);
@@ -134,7 +135,7 @@ class PDFserviciosExport extends PDFExport
      * @param string $title
      * @param string $text
      */
-    protected function printTextSection($title, $text, $addLine = true)
+    protected function printTextSection(string $title, string $text, bool $addLine = true): void
     {
         if (empty($text)) {
             return;
@@ -207,7 +208,7 @@ class PDFserviciosExport extends PDFExport
      *
      * @return array
      */
-    private function worksData(&$model): array
+    private function worksData(ServicioAT &$model): array
     {
         $result = [];
         foreach ($model->getTrabajos() as $work) {
