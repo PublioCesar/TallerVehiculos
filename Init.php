@@ -23,6 +23,7 @@ use FacturaScripts\Core\Template\InitClass;
 
 /**
  * Description of Init
+ * 
  * @author Carlos García Gómez           <carlos@facturascripts.com>
  * 
  * Plugin TallerVehiculos

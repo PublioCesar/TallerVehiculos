@@ -36,12 +36,14 @@ use FacturaScripts\Dinamic\Model\EstadoAT;
 use FacturaScripts\Dinamic\Model\MaquinaAT;
 use FacturaScripts\Dinamic\Model\PedidoCliente;
 use FacturaScripts\Dinamic\Model\PrioridadAT;
+use FacturaScripts\Dinamic\Model\ServicioATLog;
 use FacturaScripts\Dinamic\Model\TipoAT;
 use FacturaScripts\Dinamic\Model\TrabajoAT as DinTrabajoAT;
 use FacturaScripts\Dinamic\Model\User;
 
 /**
  * Description of ServicioAT
+ * 
  * @author Carlos García Gómez           <carlos@facturascripts.com>
  * 
  * Plugin TallerVehiculos
