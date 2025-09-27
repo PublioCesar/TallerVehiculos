@@ -89,6 +89,10 @@ class ServiceToInvoice
                 . ' ' . $machine->trv_unidadodometro
                 );
             }
+            if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
+                $newAlbaran->observaciones .= "\n";
+                $newAlbaran->observaciones .= Tools::fixHtml($service->observaciones);
+            }
         }
 
         if (property_exists($service, 'idproyecto') &&
@@ -169,6 +173,10 @@ class ServiceToInvoice
                 . ' - ' . $service->trv_odometro
                 . ' ' . $machine->trv_unidadodometro
                 );
+            }
+            if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
+                $newEstimation->observaciones .= "\n";
+                $newEstimation->observaciones .= Tools::fixHtml($service->observaciones);
             }
         }
 
@@ -256,6 +264,10 @@ class ServiceToInvoice
                 . ' ' . $machine->trv_unidadodometro
                 );
             }
+            if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
+                $newInvoice->observaciones .= "\n";
+                $newInvoice->observaciones .= Tools::fixHtml($service->observaciones);
+            }
         }
 
         if (property_exists($service, 'idproyecto') &&
@@ -312,7 +324,7 @@ class ServiceToInvoice
         $newLine->codimpuesto = null;
         $newLine->iva = 0;
 
-        if (Tools::settings('servicios', 'document_machine')) {
+        if (Tools::settings('servicios', 'document_machine') && (Tools::settings('servicios', 'trv_imprimircomodeposito', false) === false)) {
             foreach ($service->getMachines() as $machine) {
                 $newLine->descripcion .= "\n"
                     . Tools::lang()->trans('machine') . ': ' . $machine->nombre;
@@ -353,7 +365,7 @@ class ServiceToInvoice
             $saveLine = true;
         }
 
-        if (Tools::settings('servicios', 'document_description') && $service->descripcion) {
+        if (Tools::settings('servicios', 'document_description') && $service->descripcion && (Tools::settings('servicios', 'trv_imprimircomodeposito', false) === false)) {
             $newLine->descripcion .= "\n\n"
                 . Tools::lang()->trans('description') . "\n" . $service->descripcion;
 
@@ -376,7 +388,7 @@ class ServiceToInvoice
             $saveLine = true;
         }
 
-        if (Tools::settings('servicios', 'document_observations') && $service->observaciones) {
+        if (Tools::settings('servicios', 'document_observations') && $service->observaciones && (Tools::settings('servicios', 'trv_imprimircomodeposito', false) === false)) {
             $newLine->descripcion .= "\n\n"
                 . Tools::lang()->trans('observations')
                 . "\n" . $service->observaciones;
