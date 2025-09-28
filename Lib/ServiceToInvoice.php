@@ -28,7 +28,7 @@ use FacturaScripts\Dinamic\Model\AlbaranCliente;
 use FacturaScripts\Dinamic\Model\Cliente;
 use FacturaScripts\Dinamic\Model\FacturaCliente;
 use FacturaScripts\Dinamic\Model\PresupuestoCliente;
-use FacturaScripts\Plugins\TallerVehiculos\Model\ServicioAT;
+use FacturaScripts\Dinamic\Model\ServicioAT;
 use FacturaScripts\Dinamic\Model\TrabajoAT;
 use FacturaScripts\Dinamic\Model\MaquinaAT;
 
@@ -95,8 +95,8 @@ class ServiceToInvoice
             }
         }
 
-        if (property_exists($service, 'idproyecto') &&
-            property_exists($newAlbaran, 'idproyecto') &&
+        if ($service->hasColumn('idproyecto') &&
+            $newAlbaran->hasColumn('idproyecto') &&
             $service->idproyecto) {
             $newAlbaran->idproyecto = $service->idproyecto;
         }
@@ -180,8 +180,8 @@ class ServiceToInvoice
             }
         }
 
-        if (property_exists($service, 'idproyecto') &&
-            property_exists($newEstimation, 'idproyecto') &&
+        if ($service->hasColumn('idproyecto') &&
+            $newEstimation->hasColumn('idproyecto') &&
             $service->idproyecto) {
             $newEstimation->idproyecto = $service->idproyecto;
         }
@@ -270,8 +270,8 @@ class ServiceToInvoice
             }
         }
 
-        if (property_exists($service, 'idproyecto') &&
-            property_exists($newInvoice, 'idproyecto') &&
+        if ($service->hasColumn('idproyecto') &&
+            $newInvoice->hasColumn('idproyecto') &&
             $service->idproyecto) {
             $newInvoice->idproyecto = $service->idproyecto;
         }
@@ -413,6 +413,7 @@ class ServiceToInvoice
     {
         $newLine = empty($work->referencia) ? $doc->getNewLine() : $doc->getNewProductLine($work->referencia);
         $newLine->cantidad = $work->cantidad;
+        $newLine->idTrabajo = $work->idTrabajo;
         if ($work->precio) {
             $newLine->pvpunitario = $work->precio;
         }
