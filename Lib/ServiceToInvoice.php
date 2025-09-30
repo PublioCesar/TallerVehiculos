@@ -85,8 +85,8 @@ class ServiceToInvoice
                 . $machine->referencia 
                 . ' ' . $machine->nombre
                 . ' ' . $machine->numserie
-                . ' - ' . $service->trv_odometro
-                . ' ' . $machine->trv_unidadodometro
+                . ' - ' . $service->odometro
+                . ' ' . $machine->unidadodometro
                 );
             }
             if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
@@ -170,8 +170,8 @@ class ServiceToInvoice
                 . $machine->referencia 
                 . ' ' . $machine->nombre
                 . ' ' . $machine->numserie
-                . ' - ' . $service->trv_odometro
-                . ' ' . $machine->trv_unidadodometro
+                . ' - ' . $service->odometro
+                . ' ' . $machine->unidadodometro
                 );
             }
             if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
@@ -260,8 +260,8 @@ class ServiceToInvoice
                 . $machine->referencia 
                 . ' ' . $machine->nombre
                 . ' ' . $machine->numserie
-                . ' - ' . $service->trv_odometro
-                . ' ' . $machine->trv_unidadodometro
+                . ' - ' . $service->odometro
+                . ' ' . $machine->unidadodometro
                 );
             }
             if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
@@ -419,8 +419,8 @@ class ServiceToInvoice
         }
 
         //añadimos el descuento
-        if ($work->trv_dtopor) {
-            $newLine->dtopor = $work->trv_dtopor;
+        if ($work->dtopor) {
+            $newLine->dtopor = $work->dtopor;
         }
 
         if ($work->descripcion) {

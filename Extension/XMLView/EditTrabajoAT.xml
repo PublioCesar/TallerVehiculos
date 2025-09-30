@@ -15,7 +15,7 @@
                 <widget type="money" fieldname="precio"/>
             </column>
             <column name="dto" display="right" order="135">
-                <widget type="percentage" fieldname="trv_dtopor"/>
+                <widget type="percentage" fieldname="dtopor"/>
             </column>
             <column name="action" overwrite="true" order="140">
                 <widget type="select" fieldname="estado" translate="true" required="true">

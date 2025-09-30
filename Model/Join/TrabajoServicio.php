@@ -65,7 +65,7 @@ class TrabajoServicio extends JoinModel
             'observaciones' => 'serviciosat_trabajos.observaciones',
             'precio' => 'serviciosat_trabajos.precio',
             'referencia' => 'serviciosat_trabajos.referencia',
-            'trv_dtopor' => 'serviciosat_trabajos.trv_dtopor',
+            'dtopor' => 'serviciosat_trabajos.dtopor',
             'codcliente' => 'serviciosat.codcliente',
             'codigo' => 'serviciosat.codigo',
         ];

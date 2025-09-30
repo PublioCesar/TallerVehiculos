@@ -46,7 +46,7 @@ class ListServicioAT
             $priority = $this->codeModel->all('serviciosat_prioridades', 'id', 'nombre');
             $types = $this->codeModel->all('serviciosat_tipos', 'id', 'name');
             // obtenemos fabricantes de vehículos
-            $fabricantesTrv = DbQuery::table('fabricantes')->whereTrv_fabricavehiculos('1')->orderBy('nombre', 'ASC')->get();
+            $fabricantesTrv = DbQuery::table('fabricantes')->whereFabricavehiculos('1')->orderBy('nombre', 'ASC')->get();
             $manufacturers = [];
             foreach ($fabricantesTrv as $valor) {
                 $manufacturers[] = ['code' => $valor['codfabricante'], 'description' => $valor['nombre']];
@@ -83,9 +83,9 @@ class ListServicioAT
             $this->addView($viewName, 'ServicioAT', 'services', 'fa-solid fa-headset')
                 ->addOrderBy(['idservicio'], 'code')
                 ->addOrderBy(['fecha', 'hora'], 'date', 2)
-                ->addOrderBy(['trv_fechasalida'], 'expected_departure_date')
+                ->addOrderBy(['fechasalida'], 'expected-departure-date')
                 ->addOrderBy(['neto'], 'net')
-                ->addOrderBy(['trv_odometro'], 'odometer')
+                ->addOrderBy(['odometro'], 'odometer')
                 ->addOrderBy(['idprioridad'], 'priority')
                 ->addSearchFields(['codigo', 'descripcion', 'idservicio', 'material', 'observaciones', 'solucion', 'telefono1', 'telefono2'])
                 ->addFilterPeriod('fecha', 'date', 'fecha')
@@ -107,9 +107,9 @@ class ListServicioAT
             $this->addView($viewName, 'ServicioAT', 'closed', 'fa-solid fa-lock')
                 ->addOrderBy(['idservicio'], 'code')
                 ->addOrderBy(['fecha', 'hora'], 'date', 2)
-                ->addOrderBy(['trv_fechasalida'], 'expected_departure_date')
+                ->addOrderBy(['fechasalida'], 'expected-departure-date')
                 ->addOrderBy(['neto'], 'net')
-                ->addOrderBy(['trv_odometro'], 'odometer')
+                ->addOrderBy(['odometro'], 'odometer')
                 ->addOrderBy(['idprioridad'], 'priority')
                 ->addSearchFields(['codigo', 'descripcion', 'idservicio', 'material', 'observaciones', 'solucion', 'telefono1', 'telefono2'])
                 ->addFilterPeriod('fecha', 'date', 'fecha')

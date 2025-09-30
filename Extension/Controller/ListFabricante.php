@@ -38,7 +38,7 @@ class ListFabricante
     {
         return function() {
             //añadimos el filtro (Fabrica vehículos)
-            $this->addFilterCheckbox('ListFabricante', 'trv_fabricavehiculos', 'build_vehicles', 'trv_fabricavehiculos');
+            $this->addFilterCheckbox('ListFabricante', 'fabrica-vehiculos', 'build-vehicles', 'fabricavehiculos');
         };
     }
 }

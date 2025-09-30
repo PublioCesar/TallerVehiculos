@@ -49,7 +49,7 @@ class PDFserviciosExport extends PDFExport
         $this->insertHeader($model->idempresa);
         if (Tools::settings('servicios', 'trv_imprimircomodeposito', false)){
             $this->pdf->ezText("\n", self::FONT_SIZE - 2);
-            $this->pdf->ezText($this->i18n->trans('deposit_receipt') . ': ' . ($model->codigo ?? $model->idservicio) . "\n", self::FONT_SIZE + 6);
+            $this->pdf->ezText($this->i18n->trans('deposit-receipt') . ': ' . ($model->codigo ?? $model->idservicio) . "\n", self::FONT_SIZE + 6);
         }else{
             $this->pdf->ezText("\n" . $title . ': ' . ($model->codigo ?? $model->idservicio) . "\n", self::FONT_SIZE + 6);
         } 
@@ -100,9 +100,9 @@ class PDFserviciosExport extends PDFExport
         foreach ($model->getMachines() as $machine) {
             $result[] = [
                 ('<b>'.$this->i18n->trans('vehicle').'</b>') => $machine->nombre,
-                ('<b>'.$this->i18n->trans('vehicle_identication_number').'</b>') => $machine->numserie,
+                ('<b>'.$this->i18n->trans('vehicle-identication-number').'</b>') => $machine->numserie,
                 ('<b>'.$this->i18n->trans('tuition').'</b>') => $machine->referencia,
-                ('<b>'.$this->i18n->trans('odometer').'</b>') => $model->trv_odometro.' '.$machine->trv_unidadodometro,
+                ('<b>'.$this->i18n->trans('odometer').'</b>') => $model->odometro.' '.$machine->unidadodometro,
                 ('<b>'.$this->i18n->trans('description').'</b>') => $machine->descripcion
             ];
         }
@@ -168,8 +168,7 @@ class PDFserviciosExport extends PDFExport
 
         if (Tools::settings('servicios', 'trv_imprimircomodeposito', false)){
             $data = [['key' => $this->i18n->trans('date_entry'), 'value' => $model->fecha . ' ' . $model->hora]];
-//                ['key' => $this->i18n->trans('hour'), 'value' => $model->hora],
-            if (!empty($model->trv_fechasalida)) $data[] = ['key' => $this->i18n->trans('expected_departure_date'), 'value' => Tools::fixHtml($model->trv_fechasalida)];
+            if (!empty($model->fechasalida)) $data[] = ['key' => $this->i18n->trans('expected-departure-date'), 'value' => Tools::fixHtml($model->fechasalida)];
             $data[] = ['key' => $this->i18n->trans('customer'), 'value' => Tools::fixHtml($subject->nombre)];
             $data[] = ['key' => $tipoidfiscal, 'value' => $subject->cifnif];
             $data[] = ['key' => $this->i18n->trans('address'), 'value' => $this->combineAddress($subject->getDefaultAddress())];
@@ -256,7 +255,7 @@ class PDFserviciosExport extends PDFExport
         if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_one', '')) {
             $datos = [[
                 'texto' => Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_one', '')),
-                'firma' => $this->i18n->trans('client_signature'),
+                'firma' => $this->i18n->trans('client-signature'),
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
@@ -266,7 +265,7 @@ class PDFserviciosExport extends PDFExport
         if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_two', '')) {
             $datos = [[
                 'texto' => Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_two', '')),
-                'firma' => $this->i18n->trans('client_signature'),
+                'firma' => $this->i18n->trans('client-signature'),
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
@@ -276,7 +275,7 @@ class PDFserviciosExport extends PDFExport
         if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_three', '')) {
             $datos = [[
                 'texto' => Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_three', '')),
-                'firma' => $this->i18n->trans('client_signature'),
+                'firma' => $this->i18n->trans('client-signature'),
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
@@ -286,7 +285,7 @@ class PDFserviciosExport extends PDFExport
         if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_four', '')) {
             $datos = [[
                 'texto' => Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_four', '')),
-                'firma' => $this->i18n->trans('client_signature'),
+                'firma' => $this->i18n->trans('client-signature'),
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);

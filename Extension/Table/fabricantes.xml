@@ -7,7 +7,7 @@
 -->
 <table>
     <column>
-        <name>trv_fabricavehiculos</name>
+        <name>fabricavehiculos</name>
         <type>boolean</type>
         <null>NO</null>
         <default>false</default>

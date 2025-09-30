@@ -39,22 +39,22 @@ class EditServicioAT
         return function($viewName, $view) {
             $column = $this->tab('EditServicioAT')->columnForField('descripcion');
             if($column && $column->order) {
-                $column->title = (Tools::settings('servicios', 'document_description', false)?'description_pdf':'description');
+                $column->title = (Tools::settings('servicios', 'document_description', false)?'description-pdf':'description');
             }
 
             $column = $this->tab('EditServicioAT')->columnForField('material');
             if($column && $column->order) {
-                $column->title = (Tools::settings('servicios', 'document_material', false)?'material_pdf':'material');
+                $column->title = (Tools::settings('servicios', 'document_material', false)?'material-pdf':'material');
             }
 
             $column = $this->tab('EditServicioAT')->columnForField('solucion');
             if($column && $column->order) {
-                $column->title = (Tools::settings('servicios', 'document_solution', false)?'solution_pdf':'solution');
+                $column->title = (Tools::settings('servicios', 'document_solution', false)?'solution-pdf':'solution');
             }
 
             $column = $this->tab('EditServicioAT')->columnForField('observaciones');
             if($column && $column->order) {
-                $column->title = (Tools::settings('servicios', 'document_observations', false)?'observations_pdf':'observations');
+                $column->title = (Tools::settings('servicios', 'document_observations', false)?'observations-pdf':'observations');
             }
         };
     }

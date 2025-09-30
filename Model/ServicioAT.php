@@ -135,8 +135,8 @@ class ServicioAT extends ModelClass
         $this->neto = 0.0;
         foreach ($this->getTrabajos() as $trabajo) {
             $this->neto += $trabajo->precio * $trabajo->cantidad;
-            if ($trabajo->trv_dtopor != 0){
-                $this->neto -= $trabajo->precio * ($trabajo->trv_dtopor / 100) * $trabajo->cantidad;
+            if ($trabajo->dtopor != 0){
+                $this->neto -= $trabajo->precio * ($trabajo->dtopor / 100) * $trabajo->cantidad;
             }
         }
         $this->save();

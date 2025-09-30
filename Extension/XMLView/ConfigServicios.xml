@@ -8,48 +8,48 @@
 <view>
     <columns>
         <group name="services" numcolumns="12" valign="bottom">
-            <column name="print_as_deposit" display="left" order="150">
+            <column name="print-as-deposit" display="left" order="150">
                 <widget type="checkbox" fieldname="trv_imprimircomodeposito"/>
             </column>
         </group>
-        <group name="deposit-receipt" title="deposit_receipt" description="print_deposit_desc" icon="fa-solid fa-file-pdf" numcolumns="12" valign="bottom">
-            <column name="pdf-deposit-signatore-title" title="deposit_signatore_title_text" numcolumns="6" order="100">
+        <group name="deposit-receipt" title="deposit-receipt" description="print-deposit-desc" icon="fa-solid fa-file-pdf" numcolumns="12" valign="bottom">
+            <column name="pdf-deposit-signatore-title" title="deposit-signatore-title-text" numcolumns="6" order="100">
                 <widget type="text" fieldname="trv_print_pdf_deposit_signatore_title"/>
             </column>
-            <column name="pdf-deposit-signatore-one" title="deposit_signature_one_text" numcolumns="12" order="110">
+            <column name="pdf-deposit-signatore-one" title="deposit-signature-one-text" numcolumns="12" order="110">
                 <widget type="textarea" fieldname="trv_print_pdf_deposit_signatore_one" rows="4"/>
             </column>
-            <column name="pdf-deposit-signatore-two" title="deposit_signature_two_text" numcolumns="12" order="120">
+            <column name="pdf-deposit-signatore-two" title="deposit-signature-two-text" numcolumns="12" order="120">
                 <widget type="textarea" fieldname="trv_print_pdf_deposit_signatore_two" rows="4"/>
             </column>
-            <column name="pdf-deposit-signatore-three" title="deposit_signature_three_text" numcolumns="12" order="130">
+            <column name="pdf-deposit-signatore-three" title="deposit-signature-three-text" numcolumns="12" order="130">
                 <widget type="textarea" fieldname="trv_print_pdf_deposit_signatore_three" rows="4"/>
             </column>
-            <column name="pdf-deposit-signatore-four" title="deposit_signature_four_text" numcolumns="12" order="140">
+            <column name="pdf-deposit-signatore-four" title="deposit-signature-four-text" numcolumns="12" order="140">
                 <widget type="textarea" fieldname="trv_print_pdf_deposit_signatore_four" rows="4"/>
             </column>
-            <column name="pdf-deposit-block-one-title" title="deposit_block_one_title" numcolumns="6" order="150">
+            <column name="pdf-deposit-block-one-title" title="deposit-block-one-title" numcolumns="6" order="150">
                 <widget type="text" fieldname="trv_print_pdf_deposit_block_one_title"/>
             </column>
-            <column name="pdf-deposit-block-one-text" title="deposit_block_one_text" numcolumns="12" order="160">
+            <column name="pdf-deposit-block-one-text" title="deposit-block-one-text" numcolumns="12" order="160">
                 <widget type="textarea" fieldname="trv_print_pdf_deposit_block_one_text" rows="4"/>
             </column>
-            <column name="pdf-deposit-block-two-title" title="deposit_block_two_title" numcolumns="6" order="170">
+            <column name="pdf-deposit-block-two-title" title="deposit-block-two-title" numcolumns="6" order="170">
                 <widget type="text" fieldname="trv_print_pdf_deposit_block_two_title"/>
             </column>
-            <column name="pdf-deposit-block-two-text" title="deposit_block_two_text" numcolumns="12" order="180">
+            <column name="pdf-deposit-block-two-text" title="deposit-block-two-text" numcolumns="12" order="180">
                 <widget type="textarea" fieldname="trv_print_pdf_deposit_block_two_text" rows="4"/>
             </column>
-            <column name="pdf-deposit-block-three-title" title="deposit_block_three_title" numcolumns="6" order="190">
+            <column name="pdf-deposit-block-three-title" title="deposit-block-three-title" numcolumns="6" order="190">
                 <widget type="text" fieldname="trv_print_pdf_deposit_block_three_title"/>
             </column>
-            <column name="pdf-deposit-block-three-text" title="deposit_block_three_text" numcolumns="12" order="200">
+            <column name="pdf-deposit-block-three-text" title="deposit-block-three-text" numcolumns="12" order="200">
                 <widget type="textarea" fieldname="trv_print_pdf_deposit_block_three_text" rows="4"/>
             </column>
-            <column name="pdf-deposit-block-four-title" title="deposit_block_four_title" numcolumns="6" order="210">
+            <column name="pdf-deposit-block-four-title" title="deposit-block-four-title" numcolumns="6" order="210">
                 <widget type="text" fieldname="trv_print_pdf_deposit_block_four_title"/>
             </column>
-            <column name="pdf-deposit-block-four-text" title="deposit_block_four_text" numcolumns="12" order="220">
+            <column name="pdf-deposit-block-four-text" title="deposit-block-four-text" numcolumns="12" order="220">
                 <widget type="textarea" fieldname="trv_print_pdf_deposit_block_four_text" rows="4"/>
             </column>
         </group>

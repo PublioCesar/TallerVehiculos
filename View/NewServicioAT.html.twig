@@ -140,7 +140,7 @@
                             <div class="col">
                                 <div class="mb-3">
                                     {{ trans('type') }}
-                                    <select name="fiscal_mode" class="form-select" required>
+                                    <select name="fiscal-mode" class="form-select" required>
                                         <option value="1">{{ trans('is-person') }}</option>
                                         <option value="0">{{ trans('company') }}</option>
                                     </select>
@@ -300,7 +300,7 @@
                             <tr>
                                 <th>{{ trans('tuition') }}</th>
                                 <th>{{ trans('vehicle') }}</th>
-                                <th>{{ trans('vehicle_identication_number') }}</th>
+                                <th>{{ trans('vehicle-identication-number') }}</th>
                             </tr>
                             </thead>
                             <tbody id="customerMachines"></tbody>
@@ -344,8 +344,8 @@
                             <input type="text" name="name" class="form-control" maxlength="100" required/>
                         </div>
                         <div class="mb-3">
-                            {{ trans('vehicle_identication_number') }}
-                            <input type="text" name="serial_number" class="form-control" maxlength="100"/>
+                            {{ trans('vehicle-identication-number') }}
+                            <input type="text" name="serial-number" class="form-control" maxlength="100"/>
                         </div>
                         <div class="mb-3">
                             {{ trans('tuition') }}
@@ -360,15 +360,15 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            {{ trans('fabrication_date') }}
-                            <input type="date" name="fabrication_date" class="form-control"/>
+                            {{ trans('fabrication-date') }}
+                            <input type="date" name="fabrication-date" class="form-control"/>
                         </div>
                         <div class="mb-3">
-                           {{ trans('odometer_unit') }}
-                            <select name="odometer_unit" class="form-select" required>
-                                <option value="Kmh">{{ trans('kilometers_per_hour') }}</option>
+                           {{ trans('odometer-unit') }}
+                            <select name="odometer-unit" class="form-select" required>
+                                <option value="Kmh">{{ trans('kilometers-per-hour') }}</option>
                                 <option value="h">{{ trans('hours') }}</option>
-                                <option value="Mph">{{ trans('miles_per_hour') }}</option>
+                                <option value="Mph">{{ trans('miles-per-hour') }}</option>
                             </select>
                         </div>
                         <div class="mb-3">

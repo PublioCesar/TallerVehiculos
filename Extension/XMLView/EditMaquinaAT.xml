@@ -14,15 +14,15 @@
                 </widget>
             </column>
             <!-- añadimos el campo (Fecha fabricacion) -->
-            <column name="fabrication_date" display="right" order="143">
-                <widget type="date" fieldname="trv_fechafabricacion"/>
+            <column name="fabrication-date" display="right" order="143">
+                <widget type="date" fieldname="fechafabricacion"/>
             </column>
             <!-- añadimos el campo (Odometro en) -->
-            <column name="odometer_unit" display="left" order="146">
-                <widget type="select" fieldname="trv_unidadodometro" translate="true">
-                    <values title="kilometers_per_hour">Kmh</values>
-                    <values title="hours">horas</values>
-                    <values title="Miles_per_hour">Mph</values>
+            <column name="odometer-unit" display="left" order="146">
+                <widget type="select" fieldname="unidadodometro" translate="true">
+                    <values title="kilometers-per-hour">Kmh</values>
+                    <values title="hours">h</values>
+                    <values title="miles-per-hour">Mph</values>
                 </widget>
             </column>
         </group>

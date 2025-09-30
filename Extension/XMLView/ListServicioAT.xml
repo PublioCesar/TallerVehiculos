@@ -18,10 +18,10 @@
             </widget>
         </column>
         <column name="odometer" display="right" order="132">
-            <widget type="text" fieldname="trv_odometro"/>
+            <widget type="text" fieldname="odometro"/>
         </column>
-        <column name="expected_departure_date" display="right" order="210">
-            <widget type="date" fieldname="trv_fechasalida"/>
+        <column name="expected-departure-date" display="right" order="210">
+            <widget type="date" fieldname="fechasalida"/>
         </column>
     </columns>
 </view>

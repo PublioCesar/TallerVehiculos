@@ -7,11 +7,11 @@
 -->
 <table>
     <column>
-        <name>trv_fechafabricacion</name>
+        <name>fechafabricacion</name>
         <type>date</type>
     </column>
     <column>
-        <name>trv_unidadodometro</name>
+        <name>unidadodometro</name>
         <type>character varying(5)</type>
     </column>
 </table>

@@ -9,8 +9,8 @@
     <columns>
         <group name="trv-data" numcolumns="12">
             <!-- añadimos el campo (Fabrica vehiculos) -->
-            <column name="trv_fabricavehiculos" title="build_vehicles" order="115">
-                <widget type="checkbox" fieldname="trv_fabricavehiculos"/>
+            <column name="trv-fabricavehiculos" title="build-vehicles" order="115">
+                <widget type="checkbox" fieldname="fabricavehiculos"/>
             </column>
         </group>
     </columns>

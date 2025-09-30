@@ -33,7 +33,7 @@
                 </widget>
             </column>
             <column name="odometro" title="odometer" display="right" order="150">
-                <widget type="text" fieldname="trv_odometro" translate="true" maxlegth="15"/>
+                <widget type="text" fieldname="odometro" translate="true" maxlegth="15"/>
             </column>
             <column name="date" order="160">
                 <widget type="date" fieldname="fecha" required="true"/>
@@ -41,8 +41,8 @@
             <column name="hour" order="170">
                 <widget type="time" fieldname="hora" required="true"/>
             </column>
-            <column name="expected_departure_date" order="180">
-                <widget type="date" fieldname="trv_fechasalida"/>
+            <column name="expected-departure-date" order="180">
+                <widget type="date" fieldname="fechasalida"/>
             </column>
             <column name="status" overwrite="true" order="190">
                 <widget type="select" fieldname="idestado" required="true">

@@ -8,13 +8,13 @@
 <view>
     <!-- añade el campo (Fabrica vehículos) y colorea el fondo cuando es true -->
     <columns>
-        <column name="trv_fabricavehiculos" title="build_vehicles" display="center" order="120">
-            <widget type="checkbox" fieldname="trv_fabricavehiculos"/>
+        <column name="fabrica-vehiculos" title="build-vehicles" display="center" order="120">
+            <widget type="checkbox" fieldname="fabricavehiculos"/>
         </column>
     </columns>
     <rows>
         <row type="status">
-            <option color="info" title="build_vehicles" fieldname="trv_fabricavehiculos">1</option>
+            <option color="info" title="build-vehicles" fieldname="fabricavehiculos">1</option>
         </row>
     </rows>
 </view>

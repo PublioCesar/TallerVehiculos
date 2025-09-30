@@ -45,7 +45,7 @@ class EditMaquinaAT
 
             $column = $this->tab($viewName)->columnForField('numserie');
             if($column && $column->order) {
-                $column->title='vehicle_identication_number';
+                $column->title='vehicle-identication-number';
             }
 
             $column = $this->tab($viewName)->columnForField('referencia');
@@ -53,7 +53,7 @@ class EditMaquinaAT
                 $column->title='tuition';
             }
 
-            $fabricantesTrv = DbQuery::table('fabricantes')->whereTrv_fabricavehiculos('1')->orderBy('nombre', 'ASC')->get();
+            $fabricantesTrv = DbQuery::table('fabricantes')->whereFabricavehiculos('1')->orderBy('nombre', 'ASC')->get();
             $column = $this->tab($viewName)->columnForName('manufacturer');
             if($column && $column->widget->getType() === 'select') {
                 $values = [];

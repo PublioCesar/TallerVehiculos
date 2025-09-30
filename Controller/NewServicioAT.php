@@ -40,7 +40,7 @@ class NewServicioAT extends parentClass
     public function getFabricantesVehiculos(): array
     {
         $orderBy = ['nombre' => 'ASC'];
-        $whereCustomer = [Where::column('trv_fabricavehiculos', 1)];
+        $whereCustomer = [Where::column('fabricavehiculos', 1)];
         $fabricantes = Fabricante::all($whereCustomer, $orderBy);
         return $fabricantes;
     }
@@ -108,7 +108,7 @@ class NewServicioAT extends parentClass
         // creamos el cliente
         $customer = new Cliente();
         $customer->nombre = $this->request->get('name');
-        $customer->personafisica = $this->request->get('fiscal_mode');
+        $customer->personafisica = $this->request->get('fiscal-mode');
         $customer->cifnif = $this->request->get('cifnif', '');
         $customer->email = $this->request->get('email');
         $customer->telefono1 = $this->request->get('phone1');
@@ -153,14 +153,14 @@ class NewServicioAT extends parentClass
         $machine = new MaquinaAT();
         $machine->codcliente = $this->request->get('codcliente');
         $machine->nombre = $this->request->get('name');
-        $machine->numserie = $this->request->get('serial_number');
+        $machine->numserie = $this->request->get('serial-number');
         $machine->referencia = $this->request->get('reference');
         $machine->codfabricante = $this->request->get('manufacturer');
         if (empty($machine->codfabricante)) {
             $machine->codfabricante = null;
         }
-        $machine->trv_fechafabricacion = $this->request->get('fabrication_date');
-        $machine->trv_unidadodometro = $this->request->get('odometer_unit');
+        $machine->fechafabricacion = $this->request->get('fabrication-date');
+        $machine->unidadodometro = $this->request->get('odometer-unit');
         $machine->descripcion = $this->request->get('description');
 
 
