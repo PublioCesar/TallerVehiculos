@@ -19,17 +19,11 @@
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Controller;
 
-//use FacturaScripts\Core\Base\Controller;
-//use FacturaScripts\Core\Cache;
-//use FacturaScripts\Core\DataSrc\Empresas;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\Cliente;
-use FacturaScripts\Dinamic\Model\CodeModel;
 use FacturaScripts\Dinamic\Model\Fabricante;
 use FacturaScripts\Dinamic\Model\MaquinaAT;
-//use FacturaScripts\Dinamic\Model\RoleAccess;
-//use FacturaScripts\Dinamic\Model\ServicioAT;
 use FacturaScripts\Plugins\Servicios\Controller\NewServicioAT as parentClass;
 
 /**
@@ -41,7 +35,6 @@ use FacturaScripts\Plugins\Servicios\Controller\NewServicioAT as parentClass;
  * Plugin TallerVehiculos
  * @author Publio César Vázquez          <cdad@multired.es>
  */
-//class NewServicioAT extends Controller
 class NewServicioAT extends parentClass
 {
     public function getFabricantesVehiculos(): array

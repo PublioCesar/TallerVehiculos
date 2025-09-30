@@ -22,7 +22,6 @@ namespace FacturaScripts\Plugins\TallerVehiculos\Lib\Export;
 use FacturaScripts\Core\Lib\Export\PDFExport;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\ServicioAT;
-use FacturaScripts\Plugins\TallerVehiculos\Model\ServicioAT as ModelServicioAT;
 
 /**
  * Description of PDFserviciosExport
@@ -57,21 +56,20 @@ class PDFserviciosExport extends PDFExport
         $this->newLine();
 
         $this->insertParallelTable($this->serviceData($model), '', $this->tableOptions());
-//        $this->pdf->ezText('');
 
         $machinesData = $this->machinesData($model);
         if ($machinesData && Tools::settings('servicios', 'print_pdf_machine_info', false)) {
             $this->printTableSection('machines', $machinesData);
         }
 
-        $this->printTextSection('description', $model->descripcion);
+        if ($model->descripcion) $this->printTextSection('description', $model->descripcion);
 
         if (!Tools::settings('servicios', 'trv_imprimircomodeposito', false)) {
-            $this->printTextSection('material', $model->material);
-            $this->printTextSection('solution', $model->solucion);
+            if ($model->material) $this->printTextSection('material', $model->material);
+            if ($model->solucion) $this->printTextSection('solution', $model->solucion);
         }
 
-        if (Tools::settings('servicios', 'print_pdf_observations', false)) {
+        if ($model->observaciones && Tools::settings('servicios', 'print_pdf_observations', false)) {
             $this->printTextSection('observations', $model->observaciones);
         }
 
@@ -126,7 +124,6 @@ class PDFserviciosExport extends PDFExport
             $this->newLine();
         }
         $this->pdf->ezTable($data, '', '', $this->tableOptions(1));
-//        $this->pdf->ezText('');
     }
 
     /**
