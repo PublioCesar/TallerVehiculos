@@ -19,17 +19,18 @@
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Controller;
 
-use FacturaScripts\Core\Base\Controller;
-use FacturaScripts\Core\Cache;
-use FacturaScripts\Core\DataSrc\Empresas;
+//use FacturaScripts\Core\Base\Controller;
+//use FacturaScripts\Core\Cache;
+//use FacturaScripts\Core\DataSrc\Empresas;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\Cliente;
 use FacturaScripts\Dinamic\Model\CodeModel;
 use FacturaScripts\Dinamic\Model\Fabricante;
 use FacturaScripts\Dinamic\Model\MaquinaAT;
-use FacturaScripts\Dinamic\Model\RoleAccess;
-use FacturaScripts\Dinamic\Model\ServicioAT;
+//use FacturaScripts\Dinamic\Model\RoleAccess;
+//use FacturaScripts\Dinamic\Model\ServicioAT;
+use FacturaScripts\Plugins\Servicios\Controller\NewServicioAT as parentClass;
 
 /**
  * Description of NewServicioAT
@@ -40,222 +41,15 @@ use FacturaScripts\Dinamic\Model\ServicioAT;
  * Plugin TallerVehiculos
  * @author Publio César Vázquez          <cdad@multired.es>
  */
-class NewServicioAT extends Controller
+//class NewServicioAT extends Controller
+class NewServicioAT extends parentClass
 {
-    /** @var string */
-    public $codalmacen;
-
-    /** @var string */
-    public $codcliente;
-
-    /** @var CodeModel */
-    public $codeModel;
-
-    /** @var int */
-    public $idmaquina;
-
-    /** @var array */
-    private $logLevels = ['critical', 'error', 'info', 'notice', 'warning'];
-
-    public function getCompanies(): array
-    {
-        return Empresas::all();
-    }
-
     public function getFabricantesVehiculos(): array
     {
         $orderBy = ['nombre' => 'ASC'];
         $whereCustomer = [Where::column('trv_fabricavehiculos', 1)];
         $fabricantes = Fabricante::all($whereCustomer, $orderBy);
         return $fabricantes;
-    }
-
-    public function getModalCustomers(): array
-    {
-        // buscamos en caché
-        $cacheKey = 'model-Cliente-sales-modal-' . $this->user->nick;
-        $clientes = Cache::get($cacheKey);
-        if (is_array($clientes)) {
-            return $clientes;
-        }
-
-        // ¿El usuario tiene permiso para ver todos los clientes?
-        $showAll = false;
-        foreach (RoleAccess::allFromUser($this->user->nick, 'EditCliente') as $access) {
-            if (false === $access->onlyownerdata) {
-                $showAll = true;
-            }
-        }
-
-        // consultamos la base de datos
-        $cliente = new Cliente();
-        $where = [Where::isNull('fechabaja')];
-        if ($this->permissions->onlyOwnerData && !$showAll) {
-            $where[] = Where::column('codagente', $this->user->codagente);
-            $where[] = Where::isNotNull('codagente');
-        }
-        $clientes = $cliente->all($where, ['LOWER(nombre)' => 'ASC']);
-
-        // guardamos en caché
-        Cache::set($cacheKey, $clientes);
-
-        return $clientes;
-    }
-
-    public function getPageData(): array
-    {
-        $data = parent::getPageData();
-        $data['menu'] = 'sales';
-        $data['title'] = 'new-service';
-        $data['showonmenu'] = false;
-        return $data;
-    }
-
-    public function privateCore(&$response, $user, $permissions)
-    {
-        parent::privateCore($response, $user, $permissions);
-
-        $this->codeModel = new CodeModel();
-        CodeModel::setLimit(10000);
-        $this->codalmacen = $this->request->get('codalmacen', $this->user->codalmacen);
-        $this->codcliente = $this->request->get('codcliente');
-        $this->idmaquina = $this->request->get('idmaquina');
-
-        $action = $this->request->get('action');
-        $ajax = $this->request->get('ajax', false);
-
-        if ($ajax) {
-            $this->setTemplate(false);
-
-            if (false === $this->user->can('NewServicioAT') || false === $this->checkMachine()) {
-                $this->response->setContent(json_encode([
-                    'redirect' => 'ListServicioAT'
-                ]));
-                return;
-            }
-
-            switch ($action) {
-                case 'checkDuplicateCustomer':
-                    $data = $this->checkDuplicateCustomerAction();
-                    break;
-
-                case 'findCustomer':
-                    $data = $this->findCustomerAction();
-                    break;
-
-                case 'renderCustomerMachines':
-                    $data = $this->renderCustomerMachinesAction();
-                    break;
-
-                case 'saveNewCustomer':
-                    $data = $this->saveNewCustomerAction();
-                    break;
-
-                case 'saveNewMachine':
-                    $data = $this->saveNewMachineAction();
-                    break;
-
-                case 'saveNewService':
-                    $data = $this->saveNewServiceAction();
-                    break;
-            }
-
-            $content = array_merge(
-                ['messages' => Tools::log()->read('master', $this->logLevels)],
-                $data ?? []
-            );
-            $this->response->setContent(json_encode($content));
-            return;
-        }
-
-        $this->load();
-
-        if (false === $this->user->can('NewServicioAT')
-            || false === $this->checkMachine()) {
-            $this->redirect('ListServicioAT');
-        }
-    }
-
-    protected function checkDuplicateCustomerAction(): array
-    {
-        $wheres = [];
-        $name = $this->request->get('name', '');
-        $cifnif = $this->request->get('cifnif', '');
-
-        if (false === empty($name)) {
-            $wheres[] = 'LOWER(nombre) = ' . $this->dataBase->var2str(strtolower($name));
-            $wheres[] = 'LOWER(razonsocial) = ' . $this->dataBase->var2str(strtolower($name));
-        }
-
-        if (false === empty($cifnif)) {
-            $wheres[] = 'LOWER(cifnif) = ' . $this->dataBase->var2str(strtolower($cifnif));
-        }
-
-        if (empty($wheres)) {
-            return ['checkDuplicateCustomer' => false];
-        }
-
-        $sql = 'SELECT codcliente'
-            . ' FROM clientes'
-            . ' WHERE ' . implode(' OR ', $wheres);
-
-        return count($this->dataBase->select($sql)) > 0
-            ? ['checkDuplicateCustomer' => true]
-            : ['checkDuplicateCustomer' => false];
-    }
-
-    protected function checkMachine(): bool
-    {
-        if (empty($this->idmaquina)) {
-            return true;
-        }
-
-        $machine = new MaquinaAT();
-        if (false === $machine->load($this->idmaquina)) {
-            return false;
-        }
-
-        // si no hay cliente, usamos el cliente de la máquina
-        if (empty($this->codcliente)) {
-            $this->codcliente = $machine->codcliente;
-        }
-
-        // si la máquina tiene cliente y no es igual al cliente seleccionado, no permitimos continuar
-        if (!empty($machine->codcliente) && $this->codcliente !== $machine->codcliente) {
-            return false;
-        }
-
-        return true;
-    }
-
-    protected function findCustomerAction(): array
-    {
-        // ¿El usuario tiene permiso para ver todos los clientes?
-        $showAll = false;
-        foreach (RoleAccess::allFromUser($this->user->nick, 'EditCliente') as $access) {
-            if (false === $access->onlyownerdata) {
-                $showAll = true;
-            }
-        }
-        $where = [];
-        if ($this->permissions->onlyOwnerData && !$showAll) {
-            $where[] = Where::column('codagente', $this->user->codagente);
-            $where[] = Where::isNotNull('codagente');
-        }
-
-        $list = [];
-        $customer = new Cliente();
-        $term = $this->request->get('term');
-        foreach ($customer->codeModelSearch($term, '', $where) as $item) {
-            $list[$item->code] = $item->code . ' | ' . Tools::fixHtml($item->description);
-        }
-
-        return ['customers' => $list];
-    }
-
-    protected function load(): void
-    {
-        $this->pipeFalse('load');
     }
 
     protected function renderCustomerMachinesAction(): array
@@ -391,40 +185,5 @@ class NewServicioAT extends Controller
             'saveNewMachine' => true,
             'idmaquina' => $machine->idmaquina,
         ];
-    }
-
-    protected function saveNewServiceAction(): array
-    {
-        if (false === $this->user->can('EditServicioAT', 'update')) {
-            Tools::log()->warning('no-update-permission');
-            return ['saveNewService' => false];
-        }
-
-        $service = new ServicioAT();
-        $service->codalmacen = $this->request->get('codalmacen');
-        $service->codcliente = $this->request->get('codcliente');
-
-        if ($this->request->get('idmaquina')) {
-            $service->idmaquina = $this->request->get('idmaquina');
-        }
-
-        if (empty($service->codalmacen)) {
-            $service->codalmacen = Tools::settings('default', 'codalmacen');
-        }
-
-        $resultExtension = $this->pipe('saveNewService', $service);
-        if ($resultExtension instanceof ServicioAT) {
-            $service = $resultExtension;
-        }
-
-        if (false === $service->save()) {
-            Tools::log()->error('save-error');
-            return ['saveNewService' => false];
-        }
-
-        return [
-            'saveNewService' => true,
-            'url' => $service->url('edit'),
-        ];
-    }
+    }        
 }

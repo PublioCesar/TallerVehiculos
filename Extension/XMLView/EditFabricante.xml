@@ -7,13 +7,10 @@
 -->
 <view>
     <columns>
-        <group name="data" numcolumns="12">
+        <group name="trv-data" numcolumns="12">
             <!-- añadimos el campo (Fabrica vehiculos) -->
-            <column name="trv_fabricavehiculos" title="build_vehicles" display="center" order="110">
-                <widget type="checkbox" fieldname="trv_fabricavehiculos" required="true">
-                    <values title="no">0</values>
-                    <values title="yes">1</values>
-                </widget>
+            <column name="trv_fabricavehiculos" title="build_vehicles" order="115">
+                <widget type="checkbox" fieldname="trv_fabricavehiculos"/>
             </column>
         </group>
     </columns>
