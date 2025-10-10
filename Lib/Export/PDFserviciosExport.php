@@ -47,9 +47,9 @@ class PDFserviciosExport extends PDFExport
     {
         $this->newPage();
         $this->insertHeader($model->idempresa);
-        if (Tools::settings('servicios', 'trv_imprimircomodeposito', false)){
+        if (Tools::settings('servicios', 'title', false)){
             $this->pdf->ezText("\n", self::FONT_SIZE - 2);
-            $this->pdf->ezText($this->i18n->trans('deposit-receipt') . ': ' . ($model->codigo ?? $model->idservicio) . "\n", self::FONT_SIZE + 6);
+            $this->pdf->ezText(Tools::settings('servicios', 'title', false) . ' ' . ($model->codigo ?? $model->idservicio) . "\n", self::FONT_SIZE + 6);
         }else{
             $this->pdf->ezText("\n" . $title . ': ' . ($model->codigo ?? $model->idservicio) . "\n", self::FONT_SIZE + 6);
         } 
@@ -64,9 +64,12 @@ class PDFserviciosExport extends PDFExport
 
         if ($model->descripcion) $this->printTextSection('description', $model->descripcion);
 
-        if (!Tools::settings('servicios', 'trv_imprimircomodeposito', false)) {
-            if ($model->material) $this->printTextSection('material', $model->material);
-            if ($model->solucion) $this->printTextSection('solution', $model->solucion);
+        if ($model->material && Tools::settings('servicios', 'print_pdf_material', false)) {
+            $this->printTextSection('description', $model->material);
+        }
+
+        if ($model->solution && Tools::settings('servicios', 'print_pdf_solution', false)) {
+            $this->printTextSection('description', $model->solution);
         }
 
         if ($model->observaciones && Tools::settings('servicios', 'print_pdf_observations', false)) {
@@ -78,9 +81,13 @@ class PDFserviciosExport extends PDFExport
             $this->printTableSection('work', $worksData);
         }
 
-        if (Tools::settings('servicios', 'trv_imprimircomodeposito', true)) {
+        if (Tools::settings('servicios', 'print_pdf_signature_box', false)) {
             $this->pdf->ezText("\n");
-            $this->printLegalSection();
+            $this->printSignatureBox();
+        }
+
+        if (Tools::settings('servicios', 'print_pdf_text_blocks', false)) {
+            $this->printTextBlocks();
         }
 
         $footer = Tools::settings('servicios', 'print_pdf_footer_text', '');
@@ -103,7 +110,7 @@ class PDFserviciosExport extends PDFExport
                 ('<b>'.$this->i18n->trans('vehicle-identication-number').'</b>') => $machine->numserie,
                 ('<b>'.$this->i18n->trans('tuition').'</b>') => $machine->referencia,
                 ('<b>'.$this->i18n->trans('odometer').'</b>') => $model->odometro.' '.$machine->unidadodometro,
-                ('<b>'.$this->i18n->trans('description').'</b>') => $machine->descripcion
+//                ('<b>'.$this->i18n->trans('description').'</b>') => $machine->descripcion
             ];
         }
         return $result;
@@ -117,7 +124,7 @@ class PDFserviciosExport extends PDFExport
      */
     protected function printTableSection(string $title, array $data): void
     {
-        if ($title === 'machines' && Tools::settings('servicios', 'trv_imprimircomodeposito', false)){
+        if ($title === 'machines'){
             $this->pdf->ezText("\n", self::FONT_SIZE - 5);
         }else{
             $this->pdf->ezText("\n" . $this->i18n->trans($title) . "\n", self::FONT_SIZE + 4);
@@ -143,11 +150,8 @@ class PDFserviciosExport extends PDFExport
             $this->newLine();
         }
 
-        if (Tools::settings('servicios', 'trv_imprimircomodeposito', false)){
-            $this->pdf->ezText(nl2br($text), self::FONT_SIZE + 1);
-        }else{
-            $this->pdf->ezText(nl2br($text) . "\n", self::FONT_SIZE + 2);
-        }
+//        $this->pdf->ezText(nl2br($text) . "\n", self::FONT_SIZE + 2);
+        $this->pdf->ezText(nl2br($text), self::FONT_SIZE + 1);
     }
 
     protected function tableOptions($headings = 0): array
@@ -166,25 +170,14 @@ class PDFserviciosExport extends PDFExport
         $subject = $model->getSubject();
         $tipoidfiscal = empty($subject->tipoidfiscal) ? $this->i18n->trans('cifnif') : $subject->tipoidfiscal;
 
-        if (Tools::settings('servicios', 'trv_imprimircomodeposito', false)){
-            $data = [['key' => $this->i18n->trans('date_entry'), 'value' => $model->fecha . ' ' . $model->hora]];
-            if (!empty($model->fechasalida)) $data[] = ['key' => $this->i18n->trans('expected-departure-date'), 'value' => Tools::fixHtml($model->fechasalida)];
-            $data[] = ['key' => $this->i18n->trans('customer'), 'value' => Tools::fixHtml($subject->nombre)];
-            $data[] = ['key' => $tipoidfiscal, 'value' => $subject->cifnif];
-            $data[] = ['key' => $this->i18n->trans('address'), 'value' => $this->combineAddress($subject->getDefaultAddress())];
-            if($model->telefono1||$subject->email){
-                $data[] = ['key' => $this->i18n->trans('contact'), 'value' => ($model->telefono1==""?"":$model->telefono1).($model->telefono2==""?"":" - ".$model->telefono2).($subject->email==""?"":"  ".$subject->email)];
-            }
-        }else{
-            $data = [
-                ['key' => $this->i18n->trans('date'), 'value' => $model->fecha],
-                ['key' => $this->i18n->trans('hour'), 'value' => $model->hora],
-                ['key' => $this->i18n->trans('customer'), 'value' => Tools::fixHtml($subject->nombre)],
-                ['key' => $tipoidfiscal, 'value' => $subject->cifnif],
-                ['key' => $this->i18n->trans('address'), 'value' => $subject->getDefaultAddress()->direccion],
-                ['key' => $this->i18n->trans('phone'), 'value' => ($model->telefono1 ?? $subject->telefono1)],
-                ['key' => $this->i18n->trans('phone2'), 'value' => ($model->telefono2 ?? $subject->telefono2)],
-            ];
+        $data = [['key' => $this->i18n->trans('date_entry'), 'value' => $model->fecha . ' ' . $model->hora]];
+        if (!empty($model->fechasalida)) $data[] = ['key' => $this->i18n->trans('expected-departure-date'), 'value' => Tools::fixHtml($model->fechasalida)];
+        $data[] = ['key' => $this->i18n->trans('customer'), 'value' => Tools::fixHtml($subject->nombre)];
+        $data[] = ['key' => $tipoidfiscal, 'value' => $subject->cifnif];
+        $data[] = ['key' => $this->i18n->trans('address'), 'value' => $this->combineAddress($subject->getDefaultAddress())];
+
+        if($model->telefono1||$subject->email){
+            $data[] = ['key' => $this->i18n->trans('contact'), 'value' => ($model->telefono1==""?"":$model->telefono1).($model->telefono2==""?"":" - ".$model->telefono2).($subject->email==""?"":"  ".$subject->email)];
         }
 
         if (Tools::settings('servicios', 'print_pdf_agent', false)) {
@@ -209,27 +202,31 @@ class PDFserviciosExport extends PDFExport
         $result = [];
         foreach ($model->getTrabajos() as $work) {
             $data = [
-                $this->i18n->trans('from-date') => $work->fechainicio,
-                $this->i18n->trans('from-hour') => $work->horainicio,
-                $this->i18n->trans('until-date') => $work->fechafin,
-                $this->i18n->trans('until-hour') => $work->horafin,
-                $this->i18n->trans('observations') => $work->observaciones
+                ('<b>'.$this->i18n->trans('from-date').'</b>') => $work->fechainicio,
+                ('<b>'.$this->i18n->trans('from-hour').'</b>') => $work->horainicio,
+                ('<b>'.$this->i18n->trans('until-date').'</b>') => $work->fechafin,
+                ('<b>'.$this->i18n->trans('until-hour').'</b>') => $work->horafin,
+                ('<b>'.$this->i18n->trans('observations').'</b>') => $work->observaciones
             ];
 
             if (Tools::settings('servicios', 'print_pdf_work_reference', false)) {
-                $data[$this->i18n->trans('reference') ] = $work->referencia;
+                $data['<b>'.$this->i18n->trans('reference').'</b>'] = $work->referencia;
             }
 
             if (Tools::settings('servicios', 'print_pdf_work_description', false)) {
-                $data[$this->i18n->trans('description')] = $work->descripcion;
+                $data['<b>'.$this->i18n->trans('description').'</b>'] = $work->descripcion;
             }
 
             if (Tools::settings('servicios', 'print_pdf_work_quantity', false)) {
-                $data[$this->i18n->trans('quantity')] = $work->cantidad;
+                $data['<b>'.$this->i18n->trans('quantity').'</b>'] = $work->cantidad;
             }
 
             if (Tools::settings('servicios', 'print_pdf_work_price', false)) {
-                $data[$this->i18n->trans('price')] = Tools::money($work->precio);
+                $data['<b>'.$this->i18n->trans('price').'</b>'] = Tools::money($work->precio-($work->precio*$work->dtopor/100));
+            }
+
+            if (Tools::settings('servicios', 'print_pdf_work_net', false)) {
+                $data['<b>'.$this->i18n->trans('net').'</b>'] = Tools::money(($work->precio-($work->precio*$work->dtopor/100))*$work->cantidad);
             }
 
             $result[] = $data;
@@ -238,9 +235,9 @@ class PDFserviciosExport extends PDFExport
     }
 
    /**
-     * Imprime una sección con texto legales del depósito.
+     * Imprime cuadro de firmas.
      */
-    protected function printLegalSection()
+    protected function printSignatureBox()
     {
         $titulo = '';
         $datos = [];
@@ -248,13 +245,13 @@ class PDFserviciosExport extends PDFExport
         $colOptiones = array('texto' => ['justification' => 'left', 'width' => 450], 'firma' => ['heigth' => 100,'justification' => 'center']);
         $opciones = ['width' => 534, 'showHeadings' => 0, 'shaded' => 0, 'cols' => $colOptiones];
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_title', '')) {
-            $titulo = Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_title', ''));
+        if (Tools::settings('servicios', 'signature_box_title', '')) {
+            $titulo = Tools::fixHtml(Tools::settings('servicios', 'signature_box_title', ''));
         }
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_one', '')) {
+        if (Tools::settings('servicios', 'signature_box_text_1', '')) {
             $datos = [[
-                'texto' => Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_one', '')),
+                'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_1', '')),
                 'firma' => $this->i18n->trans('client-signature'),
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
@@ -262,9 +259,9 @@ class PDFserviciosExport extends PDFExport
             $titulo = '';
         }
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_two', '')) {
+        if (Tools::settings('servicios', 'signature_box_text_2', '')) {
             $datos = [[
-                'texto' => Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_two', '')),
+                'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_2', '')),
                 'firma' => $this->i18n->trans('client-signature'),
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
@@ -272,9 +269,9 @@ class PDFserviciosExport extends PDFExport
             $titulo = '';
         }
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_three', '')) {
+        if (Tools::settings('servicios', 'signature_box_text_3', '')) {
             $datos = [[
-                'texto' => Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_three', '')),
+                'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_3', '')),
                 'firma' => $this->i18n->trans('client-signature'),
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
@@ -282,9 +279,9 @@ class PDFserviciosExport extends PDFExport
             $titulo = '';
         }
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_four', '')) {
+        if (Tools::settings('servicios', 'signature_box_text_4', '')) {
             $datos = [[
-                'texto' => Tools::fixHtml(Tools::settings('servicios', 'trv_print_pdf_deposit_signatore_four', '')),
+                'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_4', '')),
                 'firma' => $this->i18n->trans('client-signature'),
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
@@ -292,40 +289,47 @@ class PDFserviciosExport extends PDFExport
             $titulo = '';
         }
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_block_one_title', '')) {
-            $this->pdf->ezText("\n" . Tools::settings('servicios', 'trv_print_pdf_deposit_block_one_title', '') . "\n", self::FONT_SIZE + 2);
+    }
+
+   /**
+     * Imprime bloques de texto.
+     */
+    protected function printTextBlocks()
+    {
+        if (Tools::settings('servicios', 'block_title_1', '')) {
+            $this->pdf->ezText("\n" . Tools::settings('servicios', 'block_title_1', '') . "\n", self::FONT_SIZE + 2);
             $this->newLine();
         }
  
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_block_one_text', '')) {
-            $this->pdf->ezText((Tools::settings('servicios', 'trv_print_pdf_deposit_block_one_title', '') ? "" : "\n") . Tools::settings('servicios', 'trv_print_pdf_deposit_block_one_text', ''), self::FONT_SIZE + 1);
+        if (Tools::settings('servicios', 'block_text_1', '')) {
+            $this->pdf->ezText((Tools::settings('servicios', 'block_title_1', '') ? "" : "\n") . Tools::settings('servicios', 'block_text_1', ''), self::FONT_SIZE + 1);
         }
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_block_two_title', '')) {
-            $this->pdf->ezText("\n" . Tools::settings('servicios', 'trv_print_pdf_deposit_block_two_title', '') . "\n", self::FONT_SIZE + 2);
+        if (Tools::settings('servicios', 'block_title_2', '')) {
+            $this->pdf->ezText("\n" . Tools::settings('servicios', 'block_title_2', '') . "\n", self::FONT_SIZE + 2);
             $this->newLine();
         }
  
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_block_two_text', '')) {
-            $this->pdf->ezText((Tools::settings('servicios', 'trv_print_pdf_deposit_block_two_title', '') ? "" : "\n") . Tools::settings('servicios', 'trv_print_pdf_deposit_block_two_text', ''), self::FONT_SIZE + 1);
+        if (Tools::settings('servicios', 'block_text_2', '')) {
+            $this->pdf->ezText((Tools::settings('servicios', 'block_title_2', '') ? "" : "\n") . Tools::settings('servicios', 'block_text_2', ''), self::FONT_SIZE + 1);
         }
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_block_three_title', '')) {
-            $this->pdf->ezText("\n" . Tools::settings('servicios', 'trv_print_pdf_deposit_block_three_title', '') . "\n", self::FONT_SIZE + 2);
+        if (Tools::settings('servicios', 'block_title_3', '')) {
+            $this->pdf->ezText("\n" . Tools::settings('servicios', 'block_title_3', '') . "\n", self::FONT_SIZE + 2);
             $this->newLine();
         }
  
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_block_three_text', '')) {
-            $this->pdf->ezText((Tools::settings('servicios', 'trv_print_pdf_deposit_block_three_title', '') ? "" : "\n") . Tools::settings('servicios', 'trv_print_pdf_deposit_block_three_text', ''), self::FONT_SIZE + 1);
+        if (Tools::settings('servicios', 'block_text_3', '')) {
+            $this->pdf->ezText((Tools::settings('servicios', 'block_title_3', '') ? "" : "\n") . Tools::settings('servicios', 'block_text_3', ''), self::FONT_SIZE + 1);
         }
 
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_block_four_title', '')) {
-            $this->pdf->ezText("\n" . Tools::settings('servicios', 'trv_print_pdf_deposit_block_four_title', '') . "\n", self::FONT_SIZE + 2);
+        if (Tools::settings('servicios', 'block_title_4', '')) {
+            $this->pdf->ezText("\n" . Tools::settings('servicios', 'block_title_4', '') . "\n", self::FONT_SIZE + 2);
             $this->newLine();
         }
  
-        if (Tools::settings('servicios', 'trv_print_pdf_deposit_block_four_text', '')) {
-            $this->pdf->ezText((Tools::settings('servicios', 'trv_print_pdf_deposit_block_four_title', '') ? "" : "\n") . Tools::settings('servicios', 'trv_print_pdf_deposit_block_four_text', ''), self::FONT_SIZE + 1);
+        if (Tools::settings('servicios', 'block_text_4', '')) {
+            $this->pdf->ezText((Tools::settings('servicios', 'block_title_4', '') ? "" : "\n") . Tools::settings('servicios', 'block_text_4', ''), self::FONT_SIZE + 1);
         }
 
     }
