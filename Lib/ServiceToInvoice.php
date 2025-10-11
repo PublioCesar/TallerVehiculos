@@ -19,6 +19,7 @@
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Lib;
 
+use DateTimeImmutable;
 use FacturaScripts\Core\Lib\Calculator;
 use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Template\ExtensionsTrait;
@@ -73,15 +74,34 @@ class ServiceToInvoice
         $newAlbaran->idservicio = $service->idservicio;
         $newAlbaran->nick = $service->nick;
 
-        if (Tools::settings('servicios', 'trv_imprimircomodeposito', false)) {
-            $newAlbaran->observaciones .= Tools::fixHtml('Servicio: '
-            . $service->codigo
-            . ' (' . str_replace('-', '/', $service->fecha) . ')'
+        if (Tools::settings('servicios', 'service_vehicle_observations')){
+            $newAlbaran->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':')
+                . ' ' . $service->codigo
             );
+
+            if (Tools::settings('servicios', 'document_start_date') || Tools::settings('servicios', 'document_end_date')) $fechas = static::periodo($service);
+
+            if (Tools::settings('servicios', 'document_start_date')) {
+                $newAlbaran->observaciones .= ' ' . Tools::fixHtml('('
+                    . str_replace('-', '/', $fechas['startDate'])
+                    . (Tools::settings('servicios', 'document_start_hour') && $fechas['startHour'] ? ' ' . substr($fechas['startHour'], 0, 5) : '')
+                    . (Tools::settings('servicios', 'document_end_date') && $fechas['endDate'] && ($fechas['startDate'] <> $fechas['endDate'] || $fechas['endHour']) ? '' : ')')
+                );
+                
+            }
+
+            if (Tools::settings('servicios', 'document_end_date') && $fechas['endDate'] && ($fechas['startDate'] <> $fechas['endDate'] || $fechas['endHour'])) {
+                $newAlbaran->observaciones .= ' ' . Tools::fixHtml('- '
+                    . ($fechas['startDate'] === $fechas['endDate'] ? '' : str_replace('-', '/', '' . $fechas['endDate']))
+                    . (Tools::settings('servicios', 'document_end_hour') && $fechas['endHour'] ? ' ' . substr($fechas['endHour'], 0, 5) : '')
+                    . ')'
+                );
+            }
+
             $machine = new MaquinaAT();
             if ($machine->load($service->idmaquina)){
                 $newAlbaran->observaciones .= "\n";
-                $newAlbaran->observaciones .= Tools::fixHtml('Vehículo: ' 
+                $newAlbaran->observaciones .= Tools::fixHtml(Tools::lang()->trans('vehicle') . ': ' 
                 . $machine->referencia 
                 . ' ' . $machine->nombre
                 . ' ' . $machine->numserie
@@ -89,10 +109,11 @@ class ServiceToInvoice
                 . ' ' . $machine->unidadodometro
                 );
             }
-            if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
-                $newAlbaran->observaciones .= "\n";
-                $newAlbaran->observaciones .= Tools::fixHtml($service->observaciones);
-            }
+        }
+
+        if(Tools::settings('servicios', 'document_observations', false) && $service->observaciones){
+            if (Tools::settings('servicios', 'service_vehicle_observations')) $newAlbaran->observaciones .= "\n";
+            $newAlbaran->observaciones .= Tools::fixHtml($service->observaciones);
         }
 
         if ($service->hasColumn('idproyecto') &&
@@ -158,26 +179,8 @@ class ServiceToInvoice
         $newEstimation->idservicio = $service->idservicio;
         $newEstimation->nick = $service->nick;
 
-        if (Tools::settings('servicios', 'trv_imprimircomodeposito', false)) {
-            $newEstimation->observaciones .= Tools::fixHtml('Servicio: '
-            . $service->codigo
-            . ' (' . str_replace('-', '/', $service->fecha) . ')'
-            );
-            $machine = new MaquinaAT();
-            if ($machine->load($service->idmaquina)){
-                $newEstimation->observaciones .= "\n";
-                $newEstimation->observaciones .= Tools::fixHtml('Vehículo: ' 
-                . $machine->referencia 
-                . ' ' . $machine->nombre
-                . ' ' . $machine->numserie
-                . ' - ' . $service->odometro
-                . ' ' . $machine->unidadodometro
-                );
-            }
-            if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
-                $newEstimation->observaciones .= "\n";
-                $newEstimation->observaciones .= Tools::fixHtml($service->observaciones);
-            }
+        if(Tools::settings('servicios', 'document_observations', false) && $service->observaciones){
+            $newEstimation->observaciones = Tools::fixHtml($service->observaciones);
         }
 
         if ($service->hasColumn('idproyecto') &&
@@ -248,26 +251,8 @@ class ServiceToInvoice
         $newInvoice->idservicio = $service->idservicio;
         $newInvoice->nick = $service->nick;
 
-        if (Tools::settings('servicios', 'trv_imprimircomodeposito', false)) {
-            $newInvoice->observaciones .= Tools::fixHtml('Servicio: '
-            . $service->codigo
-            . ' (' . str_replace('-', '/', $service->fecha) . ')'
-            );
-            $machine = new MaquinaAT();
-            if ($machine->load($service->idmaquina)){
-                $newInvoice->observaciones .= "\n";
-                $newInvoice->observaciones .= Tools::fixHtml('Vehículo: ' 
-                . $machine->referencia 
-                . ' ' . $machine->nombre
-                . ' ' . $machine->numserie
-                . ' - ' . $service->odometro
-                . ' ' . $machine->unidadodometro
-                );
-            }
-            if(Tools::settings('servicios', 'document_description', false) && (empty($service->observaciones) === false)){
-                $newInvoice->observaciones .= "\n";
-                $newInvoice->observaciones .= Tools::fixHtml($service->observaciones);
-            }
+        if(Tools::settings('servicios', 'document_observations', false) && $service->observaciones){
+            $newInvoice->observaciones = Tools::fixHtml($service->observaciones);
         }
 
         if ($service->hasColumn('idproyecto') &&
@@ -320,79 +305,76 @@ class ServiceToInvoice
 
         $newLine = $doc->getNewLine();
         $newLine->cantidad = 0;
-        $newLine->descripcion = Tools::lang()->trans('service') . ': ' . $service->codigo;
         $newLine->codimpuesto = null;
         $newLine->iva = 0;
+        $newLine->mostrar_cantidad = 0;
+        $newLine->mostrar_precio = 0;
+        $newLine->descripcion = '';
 
-        if (Tools::settings('servicios', 'document_machine') && (Tools::settings('servicios', 'trv_imprimircomodeposito', false) === false)) {
-            foreach ($service->getMachines() as $machine) {
-                $newLine->descripcion .= "\n"
-                    . Tools::lang()->trans('machine') . ': ' . $machine->nombre;
+        if (!Tools::settings('servicios', 'service_vehicle_observations')){
+            $newLine->descripcion .= (Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':') . ' ' . $service->codigo;
 
-                if ($machine->numserie) {
-                    $newLine->descripcion .= ' (' . $machine->numserie . ')';
-                }
+            if (Tools::settings('servicios', 'document_start_date') || Tools::settings('servicios', 'document_end_date')) $fechas = static::periodo($service);
+
+            if (Tools::settings('servicios', 'document_start_date')) {
+                $newLine->descripcion .= "\n· "
+                    . Tools::lang()->trans('start-date') . ': ' . str_replace('-', '/', $fechas['startDate'])
+                    . (Tools::settings('servicios', 'document_start_hour') && $fechas['startHour'] ? ' ' . $fechas['startHour'] : ''
+                );
 
                 $saveLine = true;
             }
-        }
 
-        if (Tools::settings('servicios', 'document_start_date')) {
-            $startDate = $service->fecha;
-            foreach ($service->getTrabajos() as $work) {
-                if (strtotime($work->fechainicio) < strtotime($startDate)) {
-                    $startDate = $work->fechainicio;
-                }
+            if (Tools::settings('servicios', 'document_end_date')) {
+                $newLine->descripcion .= "\n· "
+                    . Tools::lang()->trans('end-date') . ': ' . str_replace('-', '/', $fechas['endDate'])
+                    . (Tools::settings('servicios', 'document_end_hour') && $fechas['endHour'] ? ' ' . $fechas['endHour'] : ''
+                );
+
+                $saveLine = true;
             }
 
-            $newLine->descripcion .= "\n"
-                . Tools::lang()->trans('start-date') . ': ' . $startDate;
-
-            $saveLine = true;
-        }
-
-        if (Tools::settings('servicios', 'document_end_date')) {
-            $endDate = $service->fecha;
-            foreach ($service->getTrabajos() as $work) {
-                if (strtotime($work->fechafin) > strtotime($endDate)) {
-                    $endDate = $work->fechafin;
+            if (Tools::settings('servicios', 'document_machine')) {
+                $newLine->descripcion .= "\n";
+                foreach ($service->getMachines() as $machine) {
+                    $newLine->descripcion .= "\n"
+                        . Tools::fixHtml(Tools::lang()->trans('vehicle')
+                            .': ' . $machine->referencia 
+                            . ' ' . $machine->nombre
+                            . ' - ' . $service->odometro
+                            . ' ' . $machine->unidadodometro
+                        );
+                    if ($machine->numserie){    
+                        $newLine->descripcion .= "\n"
+                            . '· '
+                            . Tools::fixHtml(Tools::lang()->trans('vehicle-identication-number')
+                                . ': '
+                                . $machine->numserie
+                            );
+                    }
+                    $saveLine = true;
                 }
             }
-
-            $newLine->descripcion .= "\n"
-                . Tools::lang()->trans('end-date') . ': ' . $endDate;
-
-            $saveLine = true;
         }
 
-        if (Tools::settings('servicios', 'document_description') && $service->descripcion && (Tools::settings('servicios', 'trv_imprimircomodeposito', false) === false)) {
+        if (Tools::settings('servicios', 'document_description') && $service->descripcion) {
             $newLine->descripcion .= "\n\n"
-                . Tools::lang()->trans('description') . "\n" . $service->descripcion;
-
+                . Tools::lang()->trans('description')
+                . "\n· " . $service->descripcion;
             $saveLine = true;
         }
 
         if (Tools::settings('servicios', 'document_material') && $service->material) {
             $newLine->descripcion .= "\n\n"
                 . Tools::lang()->trans('material')
-                . "\n" . $service->material;
-
+                . "\n· " . $service->material;
             $saveLine = true;
         }
 
         if (Tools::settings('servicios', 'document_solution') && $service->solucion) {
             $newLine->descripcion .= "\n\n"
                 . Tools::lang()->trans('solution')
-                . "\n" . $service->solucion;
-
-            $saveLine = true;
-        }
-
-        if (Tools::settings('servicios', 'document_observations') && $service->observaciones && (Tools::settings('servicios', 'trv_imprimircomodeposito', false) === false)) {
-            $newLine->descripcion .= "\n\n"
-                . Tools::lang()->trans('observations')
-                . "\n" . $service->observaciones;
-
+                . "\n· " . $service->solucion;
             $saveLine = true;
         }
 
@@ -455,5 +437,38 @@ class ServiceToInvoice
 
         $db->rollback();
         return false;
+    }
+
+    protected static function periodo(ServicioAT &$service): array
+    {
+        $startDate = $service->fecha;
+        $startHour = $service->hora;
+        $endDate = $service->fechasalida;
+        $endHour = '';
+        foreach ($service->getTrabajos() as $work) {
+            if ($work->fechainicio){
+                $serviceDate = DateTimeImmutable::createFromFormat('d-m-Y H:i:s', $service->fecha . ' ' . $service->hora);
+                $workDate = DateTimeImmutable::createFromFormat('d-m-Y H:i:s', $work->fechainicio . ' ' . $work->horainicio);
+                if ($workDate < $serviceDate){
+                    $startDate = $work->fechainicio;
+                    $startHour = $work->horainicio;
+                }
+            }
+            if ($work->fechafin){
+                $serviceDate = ($service->fechasalida ? DateTimeImmutable::createFromFormat('d-m-Y', $service->fechasalida) : DateTimeImmutable::createFromFormat('d-m-Y H:i:s', $service->fecha . ' ' . $service->hora));
+                $workDate = ($work->horafin ? DateTimeImmutable::createFromFormat('d-m-Y H:i:s', $work->fechafin . ' ' . $work->horafin) : DateTimeImmutable::createFromFormat('d-m-Y', $work->fechafin));
+                if ($workDate > $serviceDate){
+                    $endDate = $work->fechafin;
+                    $endHour = $work->horafin;
+                }
+            }
+
+        }
+        return [
+            'startDate' => $startDate,
+            'startHour' => $startHour,
+            'endDate' => $endDate,
+            'endHour' => $endHour
+        ];
     }
 }
