@@ -74,6 +74,7 @@ class ServiceToInvoice
         $newAlbaran->idservicio = $service->idservicio;
         $newAlbaran->nick = $service->nick;
 
+        // datos del servicio y vehículo en las observaciones del documento
         if (Tools::settings('servicios', 'service_vehicle_observations')){
             $newAlbaran->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':')
                 . ' ' . $service->codigo
@@ -179,8 +180,47 @@ class ServiceToInvoice
         $newEstimation->idservicio = $service->idservicio;
         $newEstimation->nick = $service->nick;
 
+        // datos del servicio y vehículo en las observaciones del documento
+        if (Tools::settings('servicios', 'service_vehicle_observations')){
+            $newEstimation->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':')
+                . ' ' . $service->codigo
+            );
+
+            if (Tools::settings('servicios', 'document_start_date') || Tools::settings('servicios', 'document_end_date')) $fechas = static::periodo($service);
+
+            if (Tools::settings('servicios', 'document_start_date')) {
+                $newEstimation->observaciones .= ' ' . Tools::fixHtml('('
+                    . str_replace('-', '/', $fechas['startDate'])
+                    . (Tools::settings('servicios', 'document_start_hour') && $fechas['startHour'] ? ' ' . substr($fechas['startHour'], 0, 5) : '')
+                    . (Tools::settings('servicios', 'document_end_date') && $fechas['endDate'] && ($fechas['startDate'] <> $fechas['endDate'] || $fechas['endHour']) ? '' : ')')
+                );
+                
+            }
+
+            if (Tools::settings('servicios', 'document_end_date') && $fechas['endDate'] && ($fechas['startDate'] <> $fechas['endDate'] || $fechas['endHour'])) {
+                $newEstimation->observaciones .= ' ' . Tools::fixHtml('- '
+                    . ($fechas['startDate'] === $fechas['endDate'] ? '' : str_replace('-', '/', '' . $fechas['endDate']))
+                    . (Tools::settings('servicios', 'document_end_hour') && $fechas['endHour'] ? ' ' . substr($fechas['endHour'], 0, 5) : '')
+                    . ')'
+                );
+            }
+
+            $machine = new MaquinaAT();
+            if ($machine->load($service->idmaquina)){
+                $newEstimation->observaciones .= "\n";
+                $newEstimation->observaciones .= Tools::fixHtml(Tools::lang()->trans('vehicle') . ': ' 
+                . $machine->referencia 
+                . ' ' . $machine->nombre
+                . ' ' . $machine->numserie
+                . ' - ' . $service->odometro
+                . ' ' . $machine->unidadodometro
+                );
+            }
+        }
+
         if(Tools::settings('servicios', 'document_observations', false) && $service->observaciones){
-            $newEstimation->observaciones = Tools::fixHtml($service->observaciones);
+            if (Tools::settings('servicios', 'service_vehicle_observations')) $newEstimation->observaciones .= "\n";
+            $newEstimation->observaciones .= Tools::fixHtml($service->observaciones);
         }
 
         if ($service->hasColumn('idproyecto') &&
@@ -251,8 +291,47 @@ class ServiceToInvoice
         $newInvoice->idservicio = $service->idservicio;
         $newInvoice->nick = $service->nick;
 
+        // datos del servicio y vehículo en las observaciones del documento
+        if (Tools::settings('servicios', 'service_vehicle_observations')){
+            $newInvoice->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':')
+                . ' ' . $service->codigo
+            );
+
+            if (Tools::settings('servicios', 'document_start_date') || Tools::settings('servicios', 'document_end_date')) $fechas = static::periodo($service);
+
+            if (Tools::settings('servicios', 'document_start_date')) {
+                $newInvoice->observaciones .= ' ' . Tools::fixHtml('('
+                    . str_replace('-', '/', $fechas['startDate'])
+                    . (Tools::settings('servicios', 'document_start_hour') && $fechas['startHour'] ? ' ' . substr($fechas['startHour'], 0, 5) : '')
+                    . (Tools::settings('servicios', 'document_end_date') && $fechas['endDate'] && ($fechas['startDate'] <> $fechas['endDate'] || $fechas['endHour']) ? '' : ')')
+                );
+                
+            }
+
+            if (Tools::settings('servicios', 'document_end_date') && $fechas['endDate'] && ($fechas['startDate'] <> $fechas['endDate'] || $fechas['endHour'])) {
+                $newInvoice->observaciones .= ' ' . Tools::fixHtml('- '
+                    . ($fechas['startDate'] === $fechas['endDate'] ? '' : str_replace('-', '/', '' . $fechas['endDate']))
+                    . (Tools::settings('servicios', 'document_end_hour') && $fechas['endHour'] ? ' ' . substr($fechas['endHour'], 0, 5) : '')
+                    . ')'
+                );
+            }
+
+            $machine = new MaquinaAT();
+            if ($machine->load($service->idmaquina)){
+                $newInvoice->observaciones .= "\n";
+                $newInvoice->observaciones .= Tools::fixHtml(Tools::lang()->trans('vehicle') . ': ' 
+                . $machine->referencia 
+                . ' ' . $machine->nombre
+                . ' ' . $machine->numserie
+                . ' - ' . $service->odometro
+                . ' ' . $machine->unidadodometro
+                );
+            }
+        }
+
         if(Tools::settings('servicios', 'document_observations', false) && $service->observaciones){
-            $newInvoice->observaciones = Tools::fixHtml($service->observaciones);
+            if (Tools::settings('servicios', 'service_vehicle_observations')) $newInvoice->observaciones .= "\n";
+            $newInvoice->observaciones .= Tools::fixHtml($service->observaciones);
         }
 
         if ($service->hasColumn('idproyecto') &&
@@ -311,6 +390,7 @@ class ServiceToInvoice
         $newLine->mostrar_precio = 0;
         $newLine->descripcion = '';
 
+        // datos del servicio y vehículo en el cuerpo del documento
         if (!Tools::settings('servicios', 'service_vehicle_observations')){
             $newLine->descripcion .= (Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':') . ' ' . $service->codigo;
 
