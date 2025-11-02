@@ -160,6 +160,9 @@ class NewServicioAT extends parentClass
             $machine->codfabricante = null;
         }
         $machine->fechafabricacion = $this->request->get('fabrication-date');
+        if (empty($machine->fechafabricacion)) {
+            $machine->fechafabricacion = null;
+        }
         $machine->unidadodometro = $this->request->get('odometer-unit');
         $machine->descripcion = $this->request->get('description');
 
