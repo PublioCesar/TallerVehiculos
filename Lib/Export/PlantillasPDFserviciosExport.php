@@ -29,7 +29,6 @@ use FacturaScripts\Plugins\Servicios\Lib\Export\PlantillasPDFserviciosExport as 
  */
 class PlantillasPDFserviciosExport extends parentClass
 {
-    protected $showHeaderTitle;
     /**
      * @param ServicioAT $model
      * @param array $columns
@@ -43,13 +42,12 @@ class PlantillasPDFserviciosExport extends parentClass
         if (isset($model->idempresa)) {
             $this->template->setEmpresa($model->idempresa);
         }
+    
         $this->template->setHeaderTitle($title);
+        $this->template->showHeaderTitle = ('ServicioAT' != $model->modelClassName());
 
         $this->template->initMpdf();
         $this->template->initHtml();
-
-//        $this->template->setShowHeaderTitle(false);
-$this->showHeaderTitle=false;
 
         $this->titleData($model);
         $this->serviceData($model, $columns);

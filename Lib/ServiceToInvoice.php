@@ -405,7 +405,7 @@ class ServiceToInvoice
                 $saveLine = true;
             }
 
-            if (Tools::settings('servicios', 'document_end_date')) {
+            if (Tools::settings('servicios', 'document_end_date') && $fechas['endDate'] && ($fechas['startDate'] <> $fechas['endDate'] || $fechas['endHour'])) {
                 $newLine->descripcion .= "\n· "
                     . Tools::lang()->trans('end-date') . ': ' . str_replace('-', '/', $fechas['endDate'])
                     . (Tools::settings('servicios', 'document_end_hour') && $fechas['endHour'] ? ' ' . $fechas['endHour'] : ''
