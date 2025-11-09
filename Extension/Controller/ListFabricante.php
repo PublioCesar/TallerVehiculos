@@ -31,7 +31,7 @@ use Closure;
  * @author Jose Antonio Cuello Principal <yopli2000@gmail.com>
  * 
  * Plugin TallerVehiculos
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class ListFabricante
