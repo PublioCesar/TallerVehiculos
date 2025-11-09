@@ -1,6 +1,9 @@
 <?php
 /**
- * This file is part of Servicios plugin for FacturaScripts
+ * Esta es una modificación de Facturascripts\Plugins\Controller\NewServicioAT.php,
+ * para adaptarlo a las necesidades del plugin TallerVehiculos.
+ * 
+ * This file is part of TallerVehiculos plugin for FacturaScripts
  * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
@@ -33,8 +36,10 @@ use FacturaScripts\Plugins\Servicios\Controller\NewServicioAT as parentClass;
  * @author Daniel Fernández Giménez      <hola@danielfg.es>
  * 
  * Plugin TallerVehiculos
+ * 
  * @author Publio César Vázquez          <cdad@multired.es>
  */
+
 class NewServicioAT extends parentClass
 {
     public function getFabricantesVehiculos(): array

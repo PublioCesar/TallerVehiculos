@@ -1,6 +1,9 @@
 <?php
 /**
- * This file is part of Servicios plugin for FacturaScripts
+ * Esta es una modificación de Facturascripts\Plugins\Servicios\Lib\ServiceToInvoice.php,
+ * para adaptarlo a las necesidades del plugin TallerVehiculos.
+ * 
+ * This file is part of TallerVehiculos plugin for FacturaScripts
  * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,9 +23,7 @@
 namespace FacturaScripts\Plugins\TallerVehiculos\Lib;
 
 use DateTimeImmutable;
-use FacturaScripts\Core\Lib\Calculator;
 use FacturaScripts\Core\Base\DataBase;
-use FacturaScripts\Core\Template\ExtensionsTrait;
 use FacturaScripts\Core\Model\Base\SalesDocument;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\AlbaranCliente;
@@ -32,29 +33,25 @@ use FacturaScripts\Dinamic\Model\PresupuestoCliente;
 use FacturaScripts\Dinamic\Model\ServicioAT;
 use FacturaScripts\Dinamic\Model\TrabajoAT;
 use FacturaScripts\Dinamic\Model\MaquinaAT;
+use FacturaScripts\Plugins\Servicios\Lib\ServiceToInvoice as parentClass;
 
 /**
  * Description of ServiceToInvoice
+ * 
  * @author Carlos García Gómez           <carlos@facturascripts.com>
  * 
  * Plugin TallerVehiculos
+ * 
  * @author Publio César Vázquez          <cdad@multired.es>
- * Personaliza Lib\ServiceToInvoice.php
- * - En modo depósito, añade datos del servicio y el vehículo al campo observaciones del presupuesto, albarán y/o factura
- * - añade traslado del descuento al generar el presupuesto, albarán y/o factura
  */
 
-class ServiceToInvoice
+class ServiceToInvoice extends parentClass
 {
-    use ExtensionsTrait;
-
-    protected static $generated = [];
-
-    public static function clear(): void
-    {
-        self::$generated = [];
-    }
-
+    /**
+     * @param ServicioAT &$service
+     *
+     * @return bool
+     */
     public static function deliveryNote(ServicioAT &$service): bool
     {
         $customer = new Cliente();
@@ -161,6 +158,11 @@ class ServiceToInvoice
         return static::recalculate($newAlbaran, $db);
     }
 
+    /**
+     * @param ServicioAT &$service
+     *
+     * @return bool
+     */
     public static function estimation(ServicioAT &$service): bool
     {
         $customer = new Cliente();
@@ -267,11 +269,11 @@ class ServiceToInvoice
         return static::recalculate($newEstimation, $db);
     }
 
-    public static function generated(): array
-    {
-        return self::$generated;
-    }
-
+    /**
+     * @param ServicioAT &$service
+     *
+     * @return bool
+     */
     public static function invoice(ServicioAT &$service): bool
     {
         $customer = new Cliente();
@@ -378,6 +380,12 @@ class ServiceToInvoice
         return static::recalculate($newInvoice, $db);
     }
 
+    /**
+     * @param SalesDocument &$doc
+     * @param ServicioAT $service
+     *
+     * @return bool
+     */
     protected static function addLineService(SalesDocument &$doc, ServicioAT $service): bool
     {
         $saveLine = false;
@@ -471,6 +479,13 @@ class ServiceToInvoice
         return true;
     }
 
+    /**
+     * @param SalesDocument &$doc
+     * @param TrabajoAT &$work
+     * @param int $estado
+     *
+     * @return bool
+     */
     protected static function addLineWork(SalesDocument &$doc, TrabajoAT &$work, int $estado): bool
     {
         $newLine = empty($work->referencia) ? $doc->getNewLine() : $doc->getNewProductLine($work->referencia);
@@ -504,21 +519,11 @@ class ServiceToInvoice
         return true;
     }
 
-    protected static function recalculate(SalesDocument &$newDoc, DataBase &$db): bool
-    {
-        $lines = $newDoc->getLines();
-        Calculator::calculate($newDoc, $lines, true);
-        if (Calculator::calculate($newDoc, $lines, true)) {
-            $db->commit();
-
-            self::$generated[] = $newDoc;
-            return true;
-        }
-
-        $db->rollback();
-        return false;
-    }
-
+    /**
+     * @param ServicioAT &$service
+     *
+     * @return array
+     */
     protected static function periodo(ServicioAT &$service): array
     {
         $startDate = $service->fecha;

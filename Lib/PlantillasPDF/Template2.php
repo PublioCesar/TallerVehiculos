@@ -1,12 +1,25 @@
 <?php
 /**
- * Copyright (C) 2019-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Esta es una modificación de Facturascripts\Plugins\PlantillasPDF\Lib\PlantillasPDF\Template2.php,
+ * para adaptarlo a las necesidades del plugin TallerVehiculos.
+ * 
+ * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
  */
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Lib\PlantillasPDF;
 
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Plugins\PlantillasPDF\Lib\PlantillasPDF\Template2 as parentClass;
+
+/**
+ * Description of Template2
+ * 
+ * @author Carlos Garcia Gomez           <carlos@facturascripts.com>
+ * 
+ * Plugin TallerVehiculos
+ * 
+ * @author Publio César Vázquez          <cdad@multired.es>
+ */
 
 class Template2 extends parentClass
 {
@@ -20,6 +33,7 @@ class Template2 extends parentClass
      */
     protected function getInvoiceTotalsFinal($model, string $css = ''): string
     {
+        //reparamos el salto de linea con nl2br
         $observations = '';
         if (!empty($this->getObservations($model))) {
             $observations .= '<p><b>' . Tools::trans('observations') . '</b><br/>'

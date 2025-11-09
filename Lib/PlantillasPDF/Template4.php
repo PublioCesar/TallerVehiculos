@@ -1,12 +1,25 @@
 <?php
 /**
- * Copyright (C) 2019-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Esta es una modificación de Facturascripts\Plugins\PlantillasPDF\Lib\PlantillasPDF\Template4.php,
+ * para adaptarlo a las necesidades del plugin TallerVehiculos.
+ * 
+ * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
  */
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Lib\PlantillasPDF;
 
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Plugins\PlantillasPDF\Lib\PlantillasPDF\Template4 as parentClass;
+
+/**
+ * Description of Template4
+ * 
+ * @author Carlos Garcia Gomez           <carlos@facturascripts.com>
+ * 
+ * Plugin TallerVehiculos
+ * 
+ * @author Publio César Vázquez          <cdad@multired.es>
+ */
 
 class Template4 extends parentClass
 {
@@ -59,6 +72,7 @@ class Template4 extends parentClass
         $htmlLines .= '</div>';
         $this->writeHTML($htmlLines);
 
+        //reparamos el salto de linea con nl2br
         $observations = $this->getObservations($model);
         if (!empty($observations)) {
             $this->writeHTML('<p class="p5"><b>' . Tools::trans('observations') . '</b><br/>' . nl2br($observations) . '</p>');

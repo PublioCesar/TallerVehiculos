@@ -1,6 +1,6 @@
 <?php
 /**
- * This file is part of FacturaScripts
+ * This file is part of TallerVehiculos plugin for FacturaScripts
  * Copyright (C) 2017-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
@@ -25,9 +25,6 @@ use FacturaScripts\Core\Tools;
 /**
  * Description of Init
  * 
- * @author Carlos García Gómez           <carlos@facturascripts.com>
- * 
- * Plugin TallerVehiculos
  * @author Publio César Vázquez          <cdad@multired.es>
  */
 

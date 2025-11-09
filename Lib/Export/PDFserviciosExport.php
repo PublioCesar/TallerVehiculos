@@ -1,7 +1,10 @@
 <?php
 /**
- * This file is part of Servicios plugin for FacturaScripts
- * Copyright (C) 2021-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Esta es una modificación de Facturascripts\Plugins\Servicios\Lib\Export\PDFServiciosExport.php,
+ * para adaptarlo a las necesidades del plugin TallerVehiculos.
+ * 
+ * This file is part of TallerVehiculos plugin for FacturaScripts
+ * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -19,22 +22,22 @@
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Lib\Export;
 
-use FacturaScripts\Core\Lib\Export\PDFExport;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\ServicioAT;
+use FacturaScripts\Plugins\Servicios\Lib\Export\PDFserviciosExport as parentClass;
 
 /**
  * Description of PDFserviciosExport
+ * 
  * @author Carlos Garcia Gomez           <carlos@facturascripts.com>
  * @author Jose Antonio Cuello Principal <yopli2000@gmail.com>
  * 
  * Plugin TallerVehiculos
+ * 
  * @author Publio César Vázquez          <cdad@multired.es>
- * Personaliza Lib\Export\PDFserviciosExport.php
- * - En modo depósito, personaliza la impresión por defecto al formato "Resguardoo de depósito" normalizado
  */
 
-class PDFserviciosExport extends PDFExport
+class PDFserviciosExport extends parentClass
 {
     /**
      * @param ServicioAT $model
@@ -109,8 +112,7 @@ class PDFserviciosExport extends PDFExport
                 ('<b>'.$this->i18n->trans('vehicle').'</b>') => $machine->nombre,
                 ('<b>'.$this->i18n->trans('vehicle-identication-number').'</b>') => $machine->numserie,
                 ('<b>'.$this->i18n->trans('tuition').'</b>') => $machine->referencia,
-                ('<b>'.$this->i18n->trans('odometer').'</b>') => $model->odometro.' '.$machine->unidadodometro,
-//                ('<b>'.$this->i18n->trans('description').'</b>') => $machine->descripcion
+                ('<b>'.$this->i18n->trans('odometer').'</b>') => $model->odometro.' '.$machine->unidadodometro
             ];
         }
         return $result;
@@ -150,21 +152,14 @@ class PDFserviciosExport extends PDFExport
             $this->newLine();
         }
 
-//        $this->pdf->ezText(nl2br($text) . "\n", self::FONT_SIZE + 2);
         $this->pdf->ezText(nl2br($text), self::FONT_SIZE + 1);
     }
 
-    protected function tableOptions($headings = 0): array
-    {
-        return [
-            'width' => $this->tableWidth,
-            'showHeadings' => $headings,
-            'shaded' => 0,
-            'lineCol' => [1, 1, 1],
-            'cols' => []
-        ];
-    }
-
+    /**
+     * @param ServicioAT $model
+     *
+     * @return array
+     */
     private function serviceData(ServicioAT $model): array
     {
         $subject = $model->getSubject();
@@ -237,7 +232,7 @@ class PDFserviciosExport extends PDFExport
    /**
      * Imprime cuadro de firmas.
      */
-    protected function printSignatureBox()
+    protected function printSignatureBox(): void
     {
         $titulo = '';
         $datos = [];
@@ -288,13 +283,12 @@ class PDFserviciosExport extends PDFExport
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
             $titulo = '';
         }
-
     }
 
    /**
      * Imprime bloques de texto.
      */
-    protected function printTextBlocks()
+    protected function printTextBlocks(): void
     {
         if (Tools::settings('servicios', 'block_title_1', '')) {
             $this->pdf->ezText("\n" . Tools::settings('servicios', 'block_title_1', '') . "\n", self::FONT_SIZE + 2);
@@ -331,7 +325,5 @@ class PDFserviciosExport extends PDFExport
         if (Tools::settings('servicios', 'block_text_4', '')) {
             $this->pdf->ezText((Tools::settings('servicios', 'block_title_4', '') ? "" : "\n") . Tools::settings('servicios', 'block_text_4', ''), self::FONT_SIZE + 1);
         }
-
     }
-
 }

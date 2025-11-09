@@ -1,7 +1,10 @@
 <?php
 /**
- * This file is part of Servicios plugin for FacturaScripts
- * Copyright (C) 2024-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Esta es una modificación de Facturascripts\Plugins\Servicios\Lib\Export\PlantillasPDFServiciosExport.php,
+ * para adaptarlo a las necesidades del plugin TallerVehiculos.
+ * 
+ * This file is part of TallerVehiculos plugin for FacturaScripts
+ * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -25,8 +28,15 @@ use FacturaScripts\Dinamic\Model\Pais;
 use FacturaScripts\Plugins\Servicios\Lib\Export\PlantillasPDFserviciosExport as parentClass;
 
 /**
+ * Description of PlantillasPDFserviciosExport
+ * 
  * @author Daniel Fernández Giménez <hola@danielfg.es>
+ * 
+ * Plugin TallerVehiculos
+ * 
+ * @author Publio César Vázquez          <cdad@multired.es>
  */
+
 class PlantillasPDFserviciosExport extends parentClass
 {
     /**
@@ -60,11 +70,13 @@ class PlantillasPDFserviciosExport extends parentClass
         if (Tools::settings('servicios', 'print_pdf_signature_box', false)) $this->printSignatureBox();
         if (Tools::settings('servicios', 'print_pdf_text_blocks', false)) $this->printTextBlocks();
 
-
         $this->footerData($model);
         return false;
     }
 
+    /**
+     * @param ServicioAT $model
+     */
     protected function titleData(ServicioAT $model): void
     {
         $titulo = Tools::settings('servicios', 'title', false) ? Tools::settings('servicios', 'title', '') : Tools::trans('service') . ':';
@@ -73,6 +85,9 @@ class PlantillasPDFserviciosExport extends parentClass
         $this->template->writeHTML(nl2br('<div class="seccondary-box title">' . $titulo . '</div>'));
     }
 
+    /**
+     * @param ServicioAT $model
+     */
     protected function machineData(ServicioAT $model): void
     {
         $headers = [
@@ -95,6 +110,10 @@ class PlantillasPDFserviciosExport extends parentClass
         $this->addTablePage($headers, $rows, [], '');
     }
 
+    /**
+     * @param ServicioAT $model
+     * @param array $columns
+     */
     protected function serviceData(ServicioAT $model, array $columns): void
     {
         $subject = $model->getSubject();
@@ -152,7 +171,6 @@ class PlantillasPDFserviciosExport extends parentClass
 
         $this->template->addDualColumnTable($dataModel);
     }
-
 
    /**
      * Imprime cuadro de firmas.
@@ -246,9 +264,7 @@ class PlantillasPDFserviciosExport extends parentClass
     }
 
     /**
-     * Combine address if the parameters don´t empty
-     *
-     * @param BusinessDocument|Contacto $model
+     * @param ServicioAT $model
      *
      * @return string
      */

@@ -1,7 +1,10 @@
 <?php
 /**
- * This file is part of Servicios plugin for FacturaScripts
- * Copyright (C) 2024-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Esta es una modificación de FacturaScripts\Plugins\Servicios\Model\Join\TrabajoServicio.php,
+ * para adaptarlo a las necesidades del plugin TallerVehiculos.
+ * 
+ * This file is part of TallerVehiculos plugin for FacturaScripts
+ * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -20,34 +23,28 @@
 namespace FacturaScripts\Plugins\TallerVehiculos\Model\Join;
 
 use FacturaScripts\Core\Model\Base\JoinModel;
-use FacturaScripts\Core\Tools;
+//use FacturaScripts\Core\Tools;
 
 use FacturaScripts\Dinamic\Model\ServicioAT;
 use FacturaScripts\Dinamic\Model\TrabajoAT;
+use FacturaScripts\Plugins\Servicios\Model\Join\TrabajoServicio as parentClass;
 
 /**
- * @author Daniel Fernández Giménez <hola@danielfg.es>
- */
-/**
  * Description of TrabajoServicio
+ * 
  * @author Daniel Fernández Giménez      <hola@danielfg.es>
  * 
  * Plugin TallerVehiculos
+ * 
  * @author Publio César Vázquez          <cdad@multired.es>
- * Personaliza Model\Join\TrabajoServicio.php
- * - añade el campo del descuento
+ * - añade descuento
  */
 
-class TrabajoServicio extends JoinModel
+class TrabajoServicio extends parentClass
 {
-    public function __construct($data = [])
-    {
-        parent::__construct($data);
-        $this->setMasterModel(new ServicioAT());
-
-        new TrabajoAT();
-    }
-
+    /**
+     * @return array
+     */
     protected function getFields(): array
     {
         return [
@@ -69,16 +66,5 @@ class TrabajoServicio extends JoinModel
             'codcliente' => 'serviciosat.codcliente',
             'codigo' => 'serviciosat.codigo',
         ];
-    }
-
-    protected function getSQLFrom(): string
-    {
-        return 'serviciosat_trabajos'
-            . ' LEFT JOIN serviciosat ON serviciosat_trabajos.idservicio = serviciosat.idservicio';
-    }
-
-    protected function getTables(): array
-    {
-        return ['serviciosat', 'serviciosat_trabajos'];
     }
 }
