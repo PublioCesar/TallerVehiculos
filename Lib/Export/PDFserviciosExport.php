@@ -34,7 +34,7 @@ use FacturaScripts\Plugins\Servicios\Lib\Export\PDFserviciosExport as parentClas
  * 
  * Plugin TallerVehiculos
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class PDFserviciosExport extends parentClass

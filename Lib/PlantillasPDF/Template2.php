@@ -18,7 +18,7 @@ use FacturaScripts\Plugins\PlantillasPDF\Lib\PlantillasPDF\Template2 as parentCl
  * 
  * Plugin TallerVehiculos
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class Template2 extends parentClass

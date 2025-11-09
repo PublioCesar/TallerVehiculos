@@ -37,7 +37,7 @@ use FacturaScripts\Plugins\Servicios\Controller\NewServicioAT as parentClass;
  * 
  * Plugin TallerVehiculos
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class NewServicioAT extends parentClass

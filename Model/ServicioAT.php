@@ -31,7 +31,7 @@ use FacturaScripts\Plugins\Servicios\Model\ServicioAT as parentClass;
  * 
  * Plugin TallerVehiculos
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  * - añade descuento
  */
 

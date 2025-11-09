@@ -34,7 +34,7 @@ use FacturaScripts\Core\Where;
  * 
  * Plugin TallerVehiculos
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class ListServicioAT

@@ -42,7 +42,7 @@ use FacturaScripts\Plugins\Servicios\Lib\ServiceToInvoice as parentClass;
  * 
  * Plugin TallerVehiculos
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class ServiceToInvoice extends parentClass

@@ -20,7 +20,7 @@ use FacturaScripts\Plugins\PlantillasPDF\Lib\PlantillasPDF\Template5 as parentCl
  * 
  * Plugin TallerVehiculos
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class Template5 extends parentClass

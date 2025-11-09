@@ -32,7 +32,7 @@ use FacturaScripts\Core\DbQuery;
  * 
  * Plugin TallerVehiculos
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class EditMaquinaAT

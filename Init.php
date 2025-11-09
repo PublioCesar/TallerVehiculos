@@ -25,7 +25,7 @@ use FacturaScripts\Core\Tools;
 /**
  * Description of Init
  * 
- * @author Publio César Vázquez          <cdad@multired.es>
+ * @author Publio César Vázquez          <publio@aumeq.es>
  */
 
 class Init extends InitClass
