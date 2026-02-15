@@ -68,11 +68,11 @@ class PDFserviciosExport extends parentClass
         if ($model->descripcion) $this->printTextSection('description', $model->descripcion);
 
         if ($model->material && Tools::settings('servicios', 'print_pdf_material', false)) {
-            $this->printTextSection('description', $model->material);
+            $this->printTextSection('material', $model->material);
         }
 
-        if ($model->solution && Tools::settings('servicios', 'print_pdf_solution', false)) {
-            $this->printTextSection('description', $model->solution);
+        if ($model->solucion && (bool)Tools::settings('servicios', 'print_pdf_solution', false)) {
+            $this->printTextSection('solution', $model->solucion);
         }
 
         if ($model->observaciones && Tools::settings('servicios', 'print_pdf_observations', false)) {
@@ -104,7 +104,7 @@ class PDFserviciosExport extends parentClass
      *
      * @return array
      */
-    private function machinesData(&$model): array
+    protected function machinesData(&$model): array
     {
         $result = [];
         foreach ($model->getMachines() as $machine) {
@@ -141,7 +141,7 @@ class PDFserviciosExport extends parentClass
      * @param string $title
      * @param string $text
      */
-    protected function printTextSection(string $title, string $text, bool $addLine = true): void
+    protected function printTextSection(string $title, ?string $text, bool $addLine = true): void
     {
         if (empty($text)) {
             return;
@@ -160,7 +160,7 @@ class PDFserviciosExport extends parentClass
      *
      * @return array
      */
-    private function serviceData(ServicioAT $model): array
+    protected function serviceData(ServicioAT $model): array
     {
         $subject = $model->getSubject();
         $tipoidfiscal = empty($subject->tipoidfiscal) ? $this->i18n->trans('cifnif') : $subject->tipoidfiscal;
@@ -192,7 +192,7 @@ class PDFserviciosExport extends parentClass
      *
      * @return array
      */
-    private function worksData(ServicioAT &$model): array
+    protected function worksData(ServicioAT &$model): array
     {
         $result = [];
         foreach ($model->getTrabajos() as $work) {
