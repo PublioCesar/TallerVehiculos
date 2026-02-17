@@ -44,29 +44,29 @@ class EditServicioAT
             $column = $this->tab('EditServicioAT')->columnForField('descripcion');
             if($column && $column->order) {
                 $column->title = 'description';
-                $column->title .= (Tools::settings('servicios', 'document_description', false)?'-doc':'');
+                $column->title .= ((bool)Tools::settings('servicios', 'document_description', false)?'-doc':'');
                 $column->title .= '-pdf';
             }
             
             $column = $this->tab('EditServicioAT')->columnForField('material');
             if($column && $column->order) {
                 $column->title = 'material';
-                $column->title .= (Tools::settings('servicios', 'document_material', false)?'-doc':'');
-                $column->title .= (Tools::settings('servicios', 'print_pdf_material', false)?'-pdf':'');
+                $column->title .= ((bool)Tools::settings('servicios', 'document_material', false)?'-doc':'');
+                $column->title .= ((bool)Tools::settings('servicios', 'print_pdf_material', false)?'-pdf':'');
             }
 
             $column = $this->tab('EditServicioAT')->columnForField('solucion');
             if($column && $column->order) {
                 $column->title = 'solution';
-                $column->title .= (Tools::settings('servicios', 'document_solution', false)?'-doc':'');
-                $column->title .= (Tools::settings('servicios', 'print_pdf_solution', false)?'-pdf':'');
+                $column->title .= ((bool)Tools::settings('servicios', 'document_solution', false)?'-doc':'');
+                $column->title .= ((bool)Tools::settings('servicios', 'print_pdf_solution', false)?'-pdf':'');
             }
 
             $column = $this->tab('EditServicioAT')->columnForField('observaciones');
             if($column && $column->order) {
                 $column->title = 'observations';
-                $column->title .= (Tools::settings('servicios', 'document_observations', false)?'-doc':'');
-                $column->title .= (Tools::settings('servicios', 'print_pdf_observations', false)?'-pdf':'');
+                $column->title .= ((bool)Tools::settings('servicios', 'document_observations', false)?'-doc':'');
+                $column->title .= ((bool)Tools::settings('servicios', 'print_pdf_observations', false)?'-pdf':'');
             }
         };
     }

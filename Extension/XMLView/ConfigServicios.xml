@@ -13,19 +13,25 @@
             </column>
         </group>
         <group name="print-pdf" title="print-pdf" description="print-pdf-desc" icon="fa-solid fa-file-pdf" numcolumns="12" valign="bottom">
-            <column name="print-material" order="113">
+             <column name="print-description" overwrite="true" order="120">
+                <widget type="checkbox" fieldname="print_pdf_description"/>
+            </column>
+            <column name="print-materials" overwrite="true" order="130">
                 <widget type="checkbox" fieldname="print_pdf_material"/>
             </column>
-            <column name="print-solution" order="116">
+            <column name="print-solution" overwrite="true" order="140">
                 <widget type="checkbox" fieldname="print_pdf_solution"/>
             </column>
-            <column name="print-works-net" order="200">
+            <column name="print-observations" overwrite="true" order="150">
+                <widget type="checkbox" fieldname="print_pdf_observations"/>
+            </column>
+            <column name="print-works-net" order="230">
                 <widget type="checkbox" fieldname="print_pdf_work_net"/>
             </column>
-            <column name="print-signature-box" order="210">
+            <column name="print-signature-box" order="310">
                 <widget type="checkbox" fieldname="print_pdf_signature_box"/>
             </column>
-            <column name="print-text-blocks" order="220">
+            <column name="print-text-blocks" order="320">
                 <widget type="checkbox" fieldname="print_pdf_text_blocks"/>
             </column>
         </group>

@@ -4,7 +4,7 @@
  * para adaptarlo a las necesidades del plugin TallerVehiculos.
  * 
  * This file is part of TallerVehiculos plugin for FacturaScripts
- * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Copyright (C) 2020-2026 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -48,6 +48,7 @@ use FacturaScripts\Plugins\Servicios\Lib\ServiceToInvoice as parentClass;
 class ServiceToInvoice extends parentClass
 {
     /**
+     * Presupuesto
      * @param ServicioAT &$service
      *
      * @return bool
@@ -159,6 +160,7 @@ class ServiceToInvoice extends parentClass
     }
 
     /**
+     * Albarán
      * @param ServicioAT &$service
      *
      * @return bool
@@ -270,6 +272,7 @@ class ServiceToInvoice extends parentClass
     }
 
     /**
+     * Factura
      * @param ServicioAT &$service
      *
      * @return bool
@@ -423,7 +426,7 @@ class ServiceToInvoice extends parentClass
             }
 
             if (Tools::settings('servicios', 'document_machine')) {
-                $newLine->descripcion .= "\n";
+//                $newLine->descripcion .= "\n";
                 foreach ($service->getMachines() as $machine) {
                     $newLine->descripcion .= "\n"
                         . Tools::fixHtml(Tools::lang()->trans('vehicle')
@@ -446,23 +449,27 @@ class ServiceToInvoice extends parentClass
         }
 
         if (Tools::settings('servicios', 'document_description') && $service->descripcion) {
-            $newLine->descripcion .= "\n\n"
+//            $newLine->descripcion .= "\n\n"
+            $newLine->descripcion .= "\n"
                 . Tools::lang()->trans('description')
-                . "\n· " . $service->descripcion;
+//                . "\n· " . $service->descripcion;
+                . "\n· " . str_replace("\n", "\n· ", $service->descripcion);
             $saveLine = true;
         }
 
         if (Tools::settings('servicios', 'document_material') && $service->material) {
-            $newLine->descripcion .= "\n\n"
+//            $newLine->descripcion .= "\n\n"
+            $newLine->descripcion .= "\n"
                 . Tools::lang()->trans('material')
-                . "\n· " . $service->material;
+                . "\n· " . str_replace("\n", "\n· ", $service->material);
             $saveLine = true;
         }
 
         if (Tools::settings('servicios', 'document_solution') && $service->solucion) {
-            $newLine->descripcion .= "\n\n"
+//            $newLine->descripcion .= "\n\n"
+            $newLine->descripcion .= "\n"
                 . Tools::lang()->trans('solution')
-                . "\n· " . $service->solucion;
+                . "\n· " . str_replace("\n", "\n· ", $service->solucion);
             $saveLine = true;
         }
 

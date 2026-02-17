@@ -20,7 +20,7 @@
                 <widget type="text" fieldname="telefono1" maxlegth="30"/>
             </column>
             <column name="phone2" order="120">
-                <widget type="text" fieldname="telefono2" maxlegth="30"/>
+               <widget type="text" fieldname="telefono2" maxlegth="30"/>
             </column>
             <column name="machine" overwrite="true" title="vehicle" display="none" order="130">
                 <widget type="autocomplete" fieldname="idmaquina" onclick="EditMaquinaAT">
