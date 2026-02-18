@@ -46,6 +46,7 @@ class ServicioAT extends parentClass
                 $this->neto -= $trabajo->precio * ($trabajo->dtopor / 100) * $trabajo->cantidad;
             }
         }
+        $this->pipe('calculatePriceNet');
         $this->save();
     }
 }

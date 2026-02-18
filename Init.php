@@ -1,7 +1,7 @@
 <?php
 /**
  * This file is part of TallerVehiculos plugin for FacturaScripts
- * Copyright (C) 2017-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Copyright (C) 2017-2026 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -99,6 +99,7 @@ class Init extends InitClass
             'print_pdf_signature_box' => '1',
             'print_pdf_text_blocks' => '1',
             'title' => 'Resguardo de depósito:',
+            'print_pdf_description' => '1',
             'print_pdf_material' => '',
             'print_pdf_solution' => '',
             'print_pdf_work_net' => '1',
