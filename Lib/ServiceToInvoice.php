@@ -74,7 +74,7 @@ class ServiceToInvoice extends parentClass
 
         // datos del servicio y vehículo en las observaciones del documento
         if (Tools::settings('servicios', 'service_vehicle_observations')){
-            $newAlbaran->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':')
+            $newAlbaran->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::trans('service').':')
                 . ' ' . $service->codigo
             );
 
@@ -100,7 +100,7 @@ class ServiceToInvoice extends parentClass
             $machine = new MaquinaAT();
             if ($machine->load($service->idmaquina)){
                 $newAlbaran->observaciones .= "\n";
-                $newAlbaran->observaciones .= Tools::fixHtml(Tools::lang()->trans('vehicle') . ': ' 
+                $newAlbaran->observaciones .= Tools::fixHtml(Tools::trans('vehicle') . ': ' 
                 . $machine->referencia 
                 . ' ' . $machine->nombre
                 . ' ' . $machine->numserie
@@ -186,7 +186,7 @@ class ServiceToInvoice extends parentClass
 
         // datos del servicio y vehículo en las observaciones del documento
         if (Tools::settings('servicios', 'service_vehicle_observations')){
-            $newEstimation->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':')
+            $newEstimation->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::trans('service').':')
                 . ' ' . $service->codigo
             );
 
@@ -212,7 +212,7 @@ class ServiceToInvoice extends parentClass
             $machine = new MaquinaAT();
             if ($machine->load($service->idmaquina)){
                 $newEstimation->observaciones .= "\n";
-                $newEstimation->observaciones .= Tools::fixHtml(Tools::lang()->trans('vehicle') . ': ' 
+                $newEstimation->observaciones .= Tools::fixHtml(Tools::trans('vehicle') . ': ' 
                 . $machine->referencia 
                 . ' ' . $machine->nombre
                 . ' ' . $machine->numserie
@@ -298,7 +298,7 @@ class ServiceToInvoice extends parentClass
 
         // datos del servicio y vehículo en las observaciones del documento
         if (Tools::settings('servicios', 'service_vehicle_observations')){
-            $newInvoice->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':')
+            $newInvoice->observaciones .= Tools::fixHtml((Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::trans('service').':')
                 . ' ' . $service->codigo
             );
 
@@ -324,7 +324,7 @@ class ServiceToInvoice extends parentClass
             $machine = new MaquinaAT();
             if ($machine->load($service->idmaquina)){
                 $newInvoice->observaciones .= "\n";
-                $newInvoice->observaciones .= Tools::fixHtml(Tools::lang()->trans('vehicle') . ': ' 
+                $newInvoice->observaciones .= Tools::fixHtml(Tools::trans('vehicle') . ': ' 
                 . $machine->referencia 
                 . ' ' . $machine->nombre
                 . ' ' . $machine->numserie
@@ -403,13 +403,13 @@ class ServiceToInvoice extends parentClass
 
         // datos del servicio y vehículo en el cuerpo del documento
         if (!Tools::settings('servicios', 'service_vehicle_observations')){
-            $newLine->descripcion .= (Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::lang()->trans('service').':') . ' ' . $service->codigo;
+            $newLine->descripcion .= (Tools::settings('servicios', 'document_title') ? Tools::settings('servicios', 'document_title') : Tools::trans('service').':') . ' ' . $service->codigo;
 
             if (Tools::settings('servicios', 'document_start_date') || Tools::settings('servicios', 'document_end_date')) $fechas = static::periodo($service);
 
             if (Tools::settings('servicios', 'document_start_date')) {
                 $newLine->descripcion .= "\n· "
-                    . Tools::lang()->trans('start-date') . ': ' . str_replace('-', '/', $fechas['startDate'])
+                    . Tools::trans('start-date') . ': ' . str_replace('-', '/', $fechas['startDate'])
                     . (Tools::settings('servicios', 'document_start_hour') && $fechas['startHour'] ? ' ' . $fechas['startHour'] : ''
                 );
 
@@ -418,7 +418,7 @@ class ServiceToInvoice extends parentClass
 
             if (Tools::settings('servicios', 'document_end_date') && $fechas['endDate'] && ($fechas['startDate'] <> $fechas['endDate'] || $fechas['endHour'])) {
                 $newLine->descripcion .= "\n· "
-                    . Tools::lang()->trans('end-date') . ': ' . str_replace('-', '/', $fechas['endDate'])
+                    . Tools::trans('end-date') . ': ' . str_replace('-', '/', $fechas['endDate'])
                     . (Tools::settings('servicios', 'document_end_hour') && $fechas['endHour'] ? ' ' . $fechas['endHour'] : ''
                 );
 
@@ -429,7 +429,7 @@ class ServiceToInvoice extends parentClass
 //                $newLine->descripcion .= "\n";
                 foreach ($service->getMachines() as $machine) {
                     $newLine->descripcion .= "\n"
-                        . Tools::fixHtml(Tools::lang()->trans('vehicle')
+                        . Tools::fixHtml(Tools::trans('vehicle')
                             .': ' . $machine->referencia 
                             . ' ' . $machine->nombre
                             . ' - ' . $service->odometro
@@ -438,7 +438,7 @@ class ServiceToInvoice extends parentClass
                     if ($machine->numserie){    
                         $newLine->descripcion .= "\n"
                             . '· '
-                            . Tools::fixHtml(Tools::lang()->trans('vehicle-identication-number')
+                            . Tools::fixHtml(Tools::trans('vehicle-identication-number')
                                 . ': '
                                 . $machine->numserie
                             );
@@ -451,7 +451,7 @@ class ServiceToInvoice extends parentClass
         if (Tools::settings('servicios', 'document_description') && $service->descripcion) {
 //            $newLine->descripcion .= "\n\n"
             $newLine->descripcion .= "\n"
-                . Tools::lang()->trans('description')
+                . Tools::trans('description')
 //                . "\n· " . $service->descripcion;
                 . "\n· " . str_replace("\n", "\n· ", $service->descripcion);
             $saveLine = true;
@@ -460,7 +460,7 @@ class ServiceToInvoice extends parentClass
         if (Tools::settings('servicios', 'document_material') && $service->material) {
 //            $newLine->descripcion .= "\n\n"
             $newLine->descripcion .= "\n"
-                . Tools::lang()->trans('material')
+                . Tools::trans('material')
                 . "\n· " . str_replace("\n", "\n· ", $service->material);
             $saveLine = true;
         }
@@ -468,7 +468,7 @@ class ServiceToInvoice extends parentClass
         if (Tools::settings('servicios', 'document_solution') && $service->solucion) {
 //            $newLine->descripcion .= "\n\n"
             $newLine->descripcion .= "\n"
-                . Tools::lang()->trans('solution')
+                . Tools::trans('solution')
                 . "\n· " . str_replace("\n", "\n· ", $service->solucion);
             $saveLine = true;
         }
