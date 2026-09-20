@@ -32,7 +32,7 @@ use FacturaScripts\Plugins\Servicios\Model\Join\TrabajoServicio as parentClass;
 /**
  * Description of TrabajoServicio
  * 
- * @author Daniel Fernández Giménez      <hola@danielfg.es>
+ * @author Daniel Fernández Giménez      <contacto@danielfg.es>
  * 
  * Plugin TallerVehiculos
  * 
