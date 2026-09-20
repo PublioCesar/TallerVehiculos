@@ -56,7 +56,7 @@ class ListServicioAT
             }
             // obtenemos los estados editables
             $valuesWhereEdit = [
-                ['label' => Tools::lang()->trans('only-active'), 'where' => [Where::column('editable', true)]],
+                ['label' => Tools::trans('only-active'), 'where' => [Where::column('editable', true)]],
                 ['label' => '------', 'where' => [Where::column('editable', true)]],
             ];
             foreach ($this->getServiceStatus() as $estado) {
@@ -69,7 +69,7 @@ class ListServicioAT
             }
             // obtenemos los estados no editables
             $valuesWhereNoEdit = [
-                ['label' => Tools::lang()->trans('only-closed'), 'where' => [Where::column('editable', false)]],
+                ['label' => Tools::trans('only-closed'), 'where' => [Where::column('editable', false)]],
                 ['label' => '------', 'where' => [Where::column('editable', false)]],
             ];
             foreach ($this->getServiceStatus() as $estado) {
