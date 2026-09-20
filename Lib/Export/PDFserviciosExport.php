@@ -4,7 +4,7 @@
  * para adaptarlo a las necesidades del plugin TallerVehiculos.
  * 
  * This file is part of TallerVehiculos plugin for FacturaScripts
- * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Copyright (C) 2020-2026 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -61,35 +61,35 @@ class PDFserviciosExport extends parentClass
         $this->insertParallelTable($this->serviceData($model), '', $this->tableOptions());
 
         $machinesData = $this->machinesData($model);
-        if ($machinesData && Tools::settings('servicios', 'print_pdf_machine_info', false)) {
+        if (!empty($machinesData) && (bool)Tools::settings('servicios', 'print_pdf_machine_info', false)) {
             $this->printTableSection('machines', $machinesData);
         }
 
-        if ($model->descripcion) $this->printTextSection('description', $model->descripcion);
+        if (!empty($model->descripcion)) $this->printTextSection('description', $model->descripcion);
 
-        if ($model->material && Tools::settings('servicios', 'print_pdf_material', false)) {
+        if (!empty($model->material) && (bool)Tools::settings('servicios', 'print_pdf_material', false)) {
             $this->printTextSection('material', $model->material);
         }
 
-        if ($model->solucion && (bool)Tools::settings('servicios', 'print_pdf_solution', false)) {
+        if (!empty($model->solucion) && (bool)Tools::settings('servicios', 'print_pdf_solution', false)) {
             $this->printTextSection('solution', $model->solucion);
         }
 
-        if ($model->observaciones && Tools::settings('servicios', 'print_pdf_observations', false)) {
+        if (!empty($model->observaciones) && (bool)Tools::settings('servicios', 'print_pdf_observations', false)) {
             $this->printTextSection('observations', $model->observaciones);
         }
 
         $worksData = $this->worksData($model);
-        if ($worksData && Tools::settings('servicios', 'print_pdf_works', false)) {
+        if ($worksData && (bool)Tools::settings('servicios', 'print_pdf_works', false)) {
             $this->printTableSection('work', $worksData);
         }
 
-        if (Tools::settings('servicios', 'print_pdf_signature_box', false)) {
+        if ((bool)Tools::settings('servicios', 'print_pdf_signature_box', false)) {
             $this->pdf->ezText("\n");
             $this->printSignatureBox();
         }
 
-        if (Tools::settings('servicios', 'print_pdf_text_blocks', false)) {
+        if ((bool)Tools::settings('servicios', 'print_pdf_text_blocks', false)) {
             $this->printTextBlocks();
         }
 

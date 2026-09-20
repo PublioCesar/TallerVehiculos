@@ -4,7 +4,7 @@
  * para adaptarlo a las necesidades del plugin TallerVehiculos.
  * 
  * This file is part of TallerVehiculos plugin for FacturaScripts
- * Copyright (C) 2020-2025 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * Copyright (C) 2020-2026 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -61,14 +61,14 @@ class PlantillasPDFserviciosExport extends parentClass
 
         $this->titleData($model);
         $this->serviceData($model, $columns);
-        if (Tools::settings('servicios', 'print_pdf_machine_info', false) && $model->GetMachines()) $this->machineData($model);
+        if ((bool)Tools::settings('servicios', 'print_pdf_machine_info', false) && $model->GetMachines()) $this->machineData($model);
         if ($model->descripcion) $this->descriptionData($model);
-        if (Tools::settings('servicios', 'print_pdf_material', false) && $model->material) $this->materialData($model);
-        if (Tools::settings('servicios', 'print_pdf_solution', false) && $model->solucion) $this->solutionData($model);
-        if (Tools::settings('servicios', 'print_pdf_observations', false) && $model->observaciones) $this->observationData($model);
-        if (Tools::settings('servicios', 'print_pdf_works', false) && $model->getTrabajos()) $this->workData($model);
-        if (Tools::settings('servicios', 'print_pdf_signature_box', false)) $this->printSignatureBox();
-        if (Tools::settings('servicios', 'print_pdf_text_blocks', false)) $this->printTextBlocks();
+        if ((bool)Tools::settings('servicios', 'print_pdf_material', false) && $model->material) $this->materialData($model);
+        if ((bool)Tools::settings('servicios', 'print_pdf_solution', false) && $model->solucion) $this->solutionData($model);
+        if ((bool)Tools::settings('servicios', 'print_pdf_observations', false) && $model->observaciones) $this->observationData($model);
+        if ((bool)Tools::settings('servicios', 'print_pdf_works', false) && $model->getTrabajos()) $this->workData($model);
+        if ((bool)Tools::settings('servicios', 'print_pdf_signature_box', false)) $this->printSignatureBox();
+        if ((bool)Tools::settings('servicios', 'print_pdf_text_blocks', false)) $this->printTextBlocks();
 
         $this->footerData($model);
         return false;
@@ -90,6 +90,11 @@ class PlantillasPDFserviciosExport extends parentClass
      */
     protected function machineData(ServicioAT $model): void
     {
+        $machines = $model->getMachines();
+        if (empty($machines) || false === (bool)Tools::settings('servicios', 'print_pdf_machine_info', false)) {
+            return;
+        }
+
         $headers = [
             Tools::trans('vehicle'),
             Tools::trans('vehicle-identication-number'),
@@ -98,7 +103,7 @@ class PlantillasPDFserviciosExport extends parentClass
         ];
 
         $rows = [];
-        foreach ($model->getMachines() as $machine) {
+        foreach ($machines as $machine) {
             $rows[] = [
                 $machine->nombre,
                 $machine->numserie,
