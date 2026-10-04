@@ -53,9 +53,9 @@ class PlantillasPDFserviciosExport extends parentClass
             $this->template->setEmpresa($model->idempresa);
         }
     
-        $this->template->setHeaderTitle($title);
-        $this->template->showHeaderTitle = ('ServicioAT' != $model->modelClassName());
-
+//        $this->template->setHeaderTitle($title);
+        $this->template->setHeaderTitle('',true); //eliminamos el título en la primera linea
+//        $this->template->showHeaderTitle = ('ServicioAT' != $model->modelClassName());
         $this->template->initMpdf();
         $this->template->initHtml();
 
@@ -196,28 +196,36 @@ class PlantillasPDFserviciosExport extends parentClass
         if (Tools::settings('servicios', 'signature_box_text_1', '')) {
             $datos[] = [
                 Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_1', '')),
-                Tools::fixHtml('<div class="end-text">' . Tools::trans('client-signature') . '</div>'),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
             ];
         }
 
         if (Tools::settings('servicios', 'signature_box_text_2', '')) {
             $datos[] = [
                 Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_2', '')),
-                Tools::fixHtml('<div class="end-text">' . Tools::trans('client-signature') . '</div>'),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
             ];
         }
 
         if (Tools::settings('servicios', 'signature_box_text_3', '')) {
             $datos[] = [
                 Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_3', '')),
-                Tools::fixHtml('<div class="end-text">' . Tools::trans('client-signature') . '</div>'),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
+//                Tools::fixHtml('<div class="end-text">' . Tools::trans('client-signature') . '</div>'),
             ];
         }
 
         if (Tools::settings('servicios', 'signature_box_text_4', '')) {
             $datos[] = [
                 Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_4', '')),
-                Tools::fixHtml('<div class="end-text">' . Tools::trans('client-signature') . '</div>'),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
+            ];
+        }
+
+        if (Tools::settings('servicios', 'signature_box_text_5', '')) {
+            $datos[] = [
+                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_5', '')),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
             ];
         }
 
@@ -265,6 +273,16 @@ class PlantillasPDFserviciosExport extends parentClass
  
         if (Tools::settings('servicios', 'block_text_4', '')) {
             $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_4', '') . '</div>');
+        }
+
+        if (Tools::settings('servicios', 'block_title_5', '') || Tools::settings('servicios', 'block_text_5', '')) $this->template->writeHTML('<br>');
+
+        if (Tools::settings('servicios', 'block_title_5', '')) {
+            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_5', '') . '</strong>');
+        }
+ 
+        if (Tools::settings('servicios', 'block_text_5', '')) {
+            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_5', '') . '</div>');
         }
     }
 

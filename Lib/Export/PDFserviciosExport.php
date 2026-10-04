@@ -247,7 +247,7 @@ class PDFserviciosExport extends parentClass
         if (Tools::settings('servicios', 'signature_box_text_1', '')) {
             $datos = [[
                 'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_1', '')),
-                'firma' => $this->i18n->trans('client-signature'),
+                'firma' => $this->i18n->trans('client-signature') ."\n\n\n",
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
@@ -257,7 +257,7 @@ class PDFserviciosExport extends parentClass
         if (Tools::settings('servicios', 'signature_box_text_2', '')) {
             $datos = [[
                 'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_2', '')),
-                'firma' => $this->i18n->trans('client-signature'),
+                'firma' => $this->i18n->trans('client-signature') ."\n\n\n",
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
@@ -267,7 +267,7 @@ class PDFserviciosExport extends parentClass
         if (Tools::settings('servicios', 'signature_box_text_3', '')) {
             $datos = [[
                 'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_3', '')),
-                'firma' => $this->i18n->trans('client-signature'),
+                'firma' => $this->i18n->trans('client-signature') ."\n\n\n",
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
@@ -277,7 +277,17 @@ class PDFserviciosExport extends parentClass
         if (Tools::settings('servicios', 'signature_box_text_4', '')) {
             $datos = [[
                 'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_4', '')),
-                'firma' => $this->i18n->trans('client-signature'),
+                'firma' => $this->i18n->trans('client-signature') ."\n\n\n",
+                'firmaColor' => [0.7,0.7,0.7]
+            ]];
+            $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
+            $titulo = '';
+        }
+
+        if (Tools::settings('servicios', 'signature_box_text_5', '')) {
+            $datos = [[
+                'texto' => Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_5', '')),
+                'firma' => $this->i18n->trans('client-signature') ."\n\n\n",
                 'firmaColor' => [0.7,0.7,0.7]
             ]];
             $this->pdf->ezTable($datos, $titulosColumnas, $titulo, $opciones);
@@ -324,6 +334,15 @@ class PDFserviciosExport extends parentClass
  
         if (Tools::settings('servicios', 'block_text_4', '')) {
             $this->pdf->ezText((Tools::settings('servicios', 'block_title_4', '') ? "" : "\n") . Tools::settings('servicios', 'block_text_4', ''), self::FONT_SIZE + 1);
+        }
+
+        if (Tools::settings('servicios', 'block_title_5', '')) {
+            $this->pdf->ezText("\n" . Tools::settings('servicios', 'block_title_5', '') . "\n", self::FONT_SIZE + 2);
+            $this->newLine();
+        }
+ 
+        if (Tools::settings('servicios', 'block_text_5', '')) {
+            $this->pdf->ezText((Tools::settings('servicios', 'block_title_5', '') ? "" : "\n") . Tools::settings('servicios', 'block_text_5', ''), self::FONT_SIZE + 1);
         }
     }
 }

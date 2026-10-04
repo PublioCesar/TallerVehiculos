@@ -86,6 +86,9 @@
             <column name="signature-box-text-4" numcolumns="12" order="140">
                 <widget type="textarea" fieldname="signature_box_text_4" rows="4"/>
             </column>
+            <column name="signature-box-text-5" numcolumns="12" order="150">
+                <widget type="textarea" fieldname="signature_box_text_5" rows="4"/>
+            </column>
         </group>
         <group name="text-blocks" title="text-blocks" description="text-blocks-desc" icon="fa-solid fa-file-pdf" numcolumns="12" valign="bottom">
             <column name="block-title-1" numcolumns="6" order="150">
@@ -111,6 +114,12 @@
             </column>
             <column name="block-text-4" numcolumns="12" order="220">
                 <widget type="textarea" fieldname="block_text_4" rows="4"/>
+            </column>
+            <column name="block-title-5" numcolumns="6" order="230">
+                <widget type="text" fieldname="block_title_5"/>
+            </column>
+            <column name="block-text-5" numcolumns="12" order="240">
+                <widget type="textarea" fieldname="block_text_5" rows="4"/>
             </column>
         </group>
     </columns>

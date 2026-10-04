@@ -23,15 +23,16 @@ use FacturaScripts\Plugins\PlantillasPDF\Lib\PlantillasPDF\Template2 as parentCl
 
 class Template2 extends parentClass
 {
-    /** @var bool */
-    public $showHeaderTitle = true;
+     /** @var bool */
+    protected $showHeaderTitle = false;
 
     /**
      * @param BusinessDocument $model
+     * @param array $lines
      * @param string $css
      * @return string
      */
-    protected function getInvoiceTotalsFinal($model, string $css = ''): string
+    protected function getInvoiceTotalsFinal($model, array $lines = [], string $css = ''): string
     {
         //reparamos el salto de linea con nl2br
         $observations = '';
@@ -40,12 +41,15 @@ class Template2 extends parentClass
                 . nl2br($this->getObservations($model)) . '</p>&nbsp;';
         }
 
+        $vatExceptions = $this->getVatExceptionsTexts($model, $lines);
+
         if ($this->format->hidetotals) {
-            return $observations;
+            return $observations . $vatExceptions;
         }
 
-        $text = empty($observations) ? '<p class="end-text">' . $this->getEndText($model) . '</p>' : $observations;
-        return $this->getInvoiceTotalsPartial($model, [], $css) . $text;
+        $text = empty($observations . $vatExceptions) ? '<p class="end-text">' . $this->getEndText($model) . '</p>' : $observations . $vatExceptions;
+        return $this->getInvoiceTotalsPartial($model, [], $css) . $observations . $vatExceptions;
+
     }
 
 }
