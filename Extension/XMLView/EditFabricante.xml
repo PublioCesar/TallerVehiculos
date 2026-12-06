@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view>
+    <columns>
+        <group name="data_extension" numcolumns="12">
+            <column name="build-vehicles" display="left" order="100">
+                <widget type="checkbox" fieldname="fabricavehiculos" required="true"/>
+            </column>
+        </group>
+    </columns>
+</view>
