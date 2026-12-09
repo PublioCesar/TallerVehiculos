@@ -21,10 +21,18 @@
             <column name="hour" order="180">
                 <widget type="time" fieldname="hora" required="true"/>
             </column>
-            <column name="expected-departure-date" order="182">
+            <column name="departure-date" order="182">
                 <widget type="date" fieldname="fechasalida"/>
             </column>
-            <column name="status" overwrite="true" order="190">
+            <column name="departure-hour" order="184">
+                <widget type="time" fieldname="horasalida"/>
+            </column>
+            <column name="type" overwrite="true" display="none" order="190">
+                <widget type="select" fieldname="idtipo">
+                    <values source="serviciosat_tipos" fieldcode="id" fieldtitle="name"/>
+                </widget>
+            </column>
+            <column name="status" overwrite="true" order="200">
                 <widget type="select" fieldname="idestado" required="true">
                     <values source="serviciosat_estados" fieldcode="id" fieldtitle="nombre"/>
                 </widget>

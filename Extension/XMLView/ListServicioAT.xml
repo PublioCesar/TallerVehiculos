@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <view>
     <columns>
+        <column name="type" overwrite="true" order="112">
+            <widget type="select" fieldname="idtipo">
+                <values source="serviciosat_tipos" fieldcode="id" fieldtitle="name"/>
+            </widget>
+        </column>
         <column name="tuition" order="127">
             <widget type="autocomplete" fieldname="idmaquina">
                 <values source="serviciosat_maquinas" fieldcode="idmaquina" fieldtitle="referencia"/>
