@@ -19,7 +19,7 @@
         <column name="odometer" display="right" order="132">
             <widget type="text" fieldname="odometro"/>
         </column>
-        <column name="expected-departure-date" display="right" order="210">
+        <column name="departure-date" display="right" order="210">
             <widget type="date" fieldname="fechasalida"/>
         </column>
     </columns>
