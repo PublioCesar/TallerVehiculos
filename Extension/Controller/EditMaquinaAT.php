@@ -1,0 +1,90 @@
+<?php
+
+namespace FacturaScripts\Plugins\TallerVehiculos\Extension\Controller;
+
+use Closure;
+use FacturaScripts\Core\DbQuery;
+
+/**
+ * Para modificar el comportamiento o añadir pestañas o secciones a controladores de otros plugins (o del core)
+ * podemos crear una extensión de ese controlador.
+ *
+ * https://facturascripts.com/publicaciones/extensiones-de-modelos
+ */
+
+/**
+ * Description of EditMaquinaAT
+ * @author Carlos García Gómez           <carlos@facturascripts.com>
+ * 
+ * Plugin TallerVehiculos
+ * @author Publio César Vázquez          <publio@aumeq.es>
+ */
+
+class EditMaquinaAT
+{
+    public function createViews(): Closure
+    {
+        return function() {
+            // tu código aquí
+            // createViews() se ejecuta una vez realizado el createViews() del controlador.
+        };
+    }
+
+    public function execAfterAction(): Closure
+    {
+        return function($action) {
+            // tu código aquí
+            // execAfterAction() se ejecuta tras el execAfterAction() del controlador.
+        };
+    }
+
+    public function execPreviousAction(): Closure
+    {
+        return function($action) {
+            // tu código aquí
+            // execPreviousAction() se ejecuta después del execPreviousAction() del controlador.
+            // Si devolvemos false detenemos la ejecución del controlador.
+        };
+    }
+
+    public function loadData(): Closure
+    {
+        return function($viewName, $view) {
+            // tu código aquí
+            // loadData() se ejecuta tras el loadData() del controlador. Recibe los parámetros $viewName y $view.
+            // personalizamos rotulos de algunos campos y cargamos opciones del select fabricantes
+            $column = $this->tab($viewName)->columnForField('nombre');
+            if($column && $column->order) {
+                $column->title='vehicle';
+            }
+
+            $column = $this->tab($viewName)->columnForField('numserie');
+            if($column && $column->order) {
+                $column->title='vehicle-identication-number';
+            }
+
+            $column = $this->tab($viewName)->columnForField('referencia');
+            if($column && $column->order) {
+                $column->title='tuition';
+            }
+
+            $fabricantesTrv = DbQuery::table('fabricantes')->whereFabricavehiculos('1')->orderBy('nombre', 'ASC')->get();
+            $column = $this->tab($viewName)->columnForName('manufacturer');
+            if($column && $column->widget->getType() === 'select') {
+                $values = [];
+                foreach ($fabricantesTrv as $valor) {
+                    $values[] = ['title' => $valor['nombre'], 'value' => $valor['codfabricante']];
+                }
+                $column->widget->setValuesFromArray($values, true);
+            }
+        };
+    }
+
+    public function selectAction(): Closure
+    {
+        return function($data, $required) {
+            // tu código aquí
+            // selectAction() se ejecuta antes de cargar datos en el widget select.
+        };
+    }
+}

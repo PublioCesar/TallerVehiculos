@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<view>
+    <columns>
+        <!-- renombra los títulos de varios campos -->
+        <column name="name" overwrite="true" title="vehicle" order="110">
+            <widget type="text" fieldname="nombre" />
+        </column>
+        <column name="serial-number" overwrite="true" title="vehicle-identication-number" order="130">
+            <widget type="text" fieldname="numserie" />
+        </column>
+        <column name="reference" overwrite="true" title="tuition" order="140">
+            <widget type="text" fieldname="referencia" />
+        </column>
+    </columns>
+</view>

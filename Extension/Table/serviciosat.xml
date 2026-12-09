@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<table>
+    <column>
+        <name>odometro</name>
+        <type>character varying(15)</type>
+    </column>
+    <column>
+        <name>fechasalida</name>
+        <type>date</type>
+    </column>
+    <column>
+        <name>horasalida</name>
+        <type>time</type>
+    </column>
+</table>
