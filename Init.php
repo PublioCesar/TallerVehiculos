@@ -20,6 +20,7 @@ class Init extends InitClass
         $this->loadExtension(new Extension\Controller\EditMaquinaAT());
         $this->loadExtension(new Extension\Controller\ListServicioAT());
         $this->loadExtension(new Extension\Controller\EditServicioAT());
+        $this->loadExtension(new Extension\Controller\NewServicioAT());
     }
 
     public function uninstall(): void
