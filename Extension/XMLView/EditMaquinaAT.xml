@@ -3,10 +3,12 @@
     <columns>
         <group name="data" numcolumns="12">
             <!-- vaciamos las opciones del select Fabricante -->
+<!--
             <column name="manufacturer" overwrite="true" titleurl="ListFabricante" order="140">
                 <widget type="select" fieldname="codfabricante" onclick="EditFabricante">
                 </widget>
             </column>
+-->
             <!-- añadimos el campo (Fecha fabricacion) -->
             <column name="fabrication-date" display="right" order="143">
                 <widget type="date" fieldname="fechafabricacion"/>

@@ -1,9 +1,11 @@
 {% extends "Master/MenuBghTemplate.html.twig" %}
 
 {% block bodyHeaderOptions %}
-<!-- Al no incluir el archivo original el código necesario para poder extenderlo,
+<!-- Al no incluir el archivo original el código necesario para poder extenderlo (no permite
+modificarlo, sólo añadirle código al final),
 la solución adoptada es realizar una cópia del original en Extensión/View y realizarle 
-las modificaciones deseadas. Para indicar el código modificado se incluirá previamente el comentario TallerVehiculos -->
+las modificaciones deseadas. Para indicar el código modificado se incluirá previamente
+el comentario TallerVehiculos -->
     <br/>
     <br/>
     <br/>
@@ -83,22 +85,17 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
                                 aria-label="{{ trans('close') }}"></button>
                     </div>
                     <div class="modal-body p-0">
-                        <div class="input-group p-3">
-                            <input type="text" id="findCustomerInput" class="form-control ui-autocomplete-input"
-                                   placeholder="{{ trans('search') }}" autocomplete="off"/>
-                            <button class="btn btn-primary" type="button">
-                                <i class="fa-solid fa-search"></i>
-                            </button>
+                        <div class="p-3">
+                            <div class="input-group">
+                                <input type="text" id="findCustomerInput" class="form-control"
+                                       placeholder="{{ trans('search') }}" autocomplete="off"/>
+                                <button type="button" id="findCustomerBtn" class="btn btn-secondary">
+                                    <i class="fa-solid fa-search"></i>
+                                </button>
+                            </div>
                         </div>
                         <table class="table table-hover mb-0">
-                            {% for customer in fsc.getModalCustomers() %}
-                                {% set customerName = customer.nombre == customer.razonsocial ? customer.nombre : customer.nombre ~ ' <span>(' ~ customer.razonsocial ~ ')</span>' %}
-                                <tr class="clickableRow" data-codcliente="{{ customer.codcliente }}">
-                                    <td>
-                                        <i class="fa-solid fa-user fa-fw"></i> {{ customerName | raw }}
-                                    </td>
-                                </tr>
-                            {% endfor %}
+                            <tbody id="findCustomerList">{{ fsc.renderCustomerList() | raw }}</tbody>
                         </table>
                     </div>
                     <div class="modal-footer p-2">
@@ -137,11 +134,11 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
                                     <input type="text" name="name" class="form-control" maxlength="100" required/>
                                 </div>
                             </div>
-                        <!-- TallerVehiculos -->
-                        <div class="row g-2">
+                        <!-- TallerVehiculos inicio-->
                         </div>
-                        <!-- TallerVehiculos -->
-                            <!-- TallerVehiculos -->
+                        <div class="row g-2">
+                        <!-- TallerVehiculos fin-->
+                            <!-- TallerVehiculos inicio-->
                             <div class="col">
                                 <div class="mb-3">
                                     {{ trans('type') }}
@@ -151,7 +148,7 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
                                     </select>
                                 </div>
                             </div>
-                            <!-- TallerVehiculos -->
+                            <!-- TallerVehiculos fin-->
                             <div class="col">
                                 <div class="mb-3">
                                     {{ trans('cifnif') }}
@@ -264,15 +261,16 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
                                 aria-label="{{ trans('close') }}"></button>
                     </div>
                     <div class="modal-body p-0">
+                        <div class="p-3">
+                            <div class="input-group">
+                                <input type="text" id="findMachineInput" class="form-control"
+                                       placeholder="{{ trans('search') }}" autocomplete="off"/>
+                                <button type="button" id="findMachineBtn" class="btn btn-secondary">
+                                    <i class="fa-solid fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
                         <table class="table table-hover mb-0">
-                            <thead>
-                            <tr>
-                                <!-- TallerVehiculos -->
-                                <th>{{ trans('tuition') }}</th>
-                                <th>{{ trans('vehicle') }}</th>
-                                <th>{{ trans('vehicle-identication-number') }}</th>
-                            </tr>
-                            </thead>
                             <tbody id="customerMachines"></tbody>
                         </table>
                     </div>
@@ -310,35 +308,38 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
-                            <!-- TallerVehiculos -->
+                            <!-- TallerVehiculos inicio-->
                             {{ trans('vehicle') }}
+                            <!-- TallerVehiculos fin-->
                             <input type="text" name="name" class="form-control" maxlength="100" required/>
                         </div>
                         <div class="mb-3">
-                            <!-- TallerVehiculos -->
+                            <!-- TallerVehiculos inicio-->
                             {{ trans('vehicle-identication-number') }}
+                            <!-- TallerVehiculos fin-->
                             <input type="text" name="serial_number" class="form-control" maxlength="100"/>
                         </div>
-                        <!-- TallerVehiculos -->
+                        <!-- TallerVehiculos inicio-->
                         <div class="mb-3">
                             {{ trans('tuition') }}
                             <input type="text" name="reference" class="form-control" maxlength="100"/>
                         </div>
-                         <div class="mb-3">
+                        <!-- TallerVehiculos fin-->
+                        <div class="mb-3">
                             {{ trans('manufacturer') }}
                             <select name="manufacturer" class="form-select" required>
-                                <!-- TallerVehiculos -->
+                                <!-- TallerVehiculos inicio-->
                                 {% for manufacture in fsc.getFabricantesVehiculos() %}
                                     <option value="{{ manufacture.codfabricante }}">{{ manufacture.nombre }}</option>
                                 {% endfor %}
+                                <!-- TallerVehiculos fin-->
                             </select>
                         </div>
-                        <!-- TallerVehiculos -->
+                        <!-- TallerVehiculos inicio-->
                         <div class="mb-3">
                             {{ trans('fabrication-date') }}
                             <input type="date" name="fabrication-date" class="form-control"/>
                         </div>
-                        <!-- TallerVehiculos -->
                         <div class="mb-3">
                            {{ trans('odometer-unit') }}
                             <select name="odometer-unit" class="form-select" required>
@@ -347,16 +348,15 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
                                 <option value="Mph">{{ trans('miles-per-hour') }}</option>
                             </select>
                         </div>
+                        <!-- TallerVehiculos fin-->
                         <div class="mb-3">
                             {{ trans('description') }}
                             <textarea name="description" class="form-control" maxlength="100"></textarea>
                         </div>
-<!-- TallerVehiculos -->
                         <div class="form-check mb-3">
                             <input type="checkbox" name="active" id="newMachineActive" class="form-check-input" checked/>
                             <label class="form-check-label" for="newMachineActive">{{ trans('active') }}</label>
                         </div>
-<!-- TallerVehiculos -->
                         {% for item in getIncludeViews('NewServicioAT', 'newMachineModal') %}
                             {% include item['path'] %}
                         {% endfor %}
@@ -377,18 +377,22 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
     {% endblock %}
 {% endblock %}
 
-{% block css %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('node_modules/jquery-ui-dist/jquery-ui.min.css') }}"/>
-{% endblock %}
-
 {% block javascripts %}
     {{ parent() }}
-    <script src="{{ asset('node_modules/jquery-ui-dist/jquery-ui.min.js') }}"></script>
+    <script src="{{ asset('Dinamic/Assets/JS/ModalListSearch.js') }}"></script>
     <script>
         let codalmacen = '{{ fsc.codalmacen }}';
         let codcliente = '{{ fsc.codcliente }}';
         let idmaquina = {{ fsc.idmaquina ?? 0 }};
+
+        // opciones del buscador del modal de máquinas: la url lleva el cliente elegido
+        const machineSearch = {
+            input: '#findMachineInput',
+            list: '#customerMachines',
+            button: '#findMachineBtn',
+            action: 'autocompleteMachine',
+            url: ''
+        };
 
         function initNewService() {
             // si solo tengo un almacén, y tengo un cliente y una máquina, se guarda el servicio
@@ -415,6 +419,7 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
 
         function saveCustomer(code) {
             codcliente = code;
+            machineSearch.url = '{{ fsc.url() }}?ajax=1&codcliente=' + encodeURIComponent(codcliente);
 
             {% if settings('servicios', 'new_service_without_machine', false) %}
             saveNewService();
@@ -539,6 +544,10 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
                 }
 
                 if (data.renderCustomerMachines) {
+                    // si quedaba una búsqueda de otro cliente, la vaciamos para que el buscador la repita
+                    if ($('#findMachineInput').val() !== '') {
+                        $('#findMachineInput').val('').trigger('input');
+                    }
                     $('#customerMachines').html(data.html);
                     showModalMachine();
                 }
@@ -584,7 +593,10 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
             $('#machineModal').modal('hide');
             $('#newMachineModal').modal('hide');
 
-            $('#findCustomerInput').val('');
+            // al vaciar la búsqueda, el buscador vuelve a cargar el listado completo
+            if ($('#findCustomerInput').val() !== '') {
+                $('#findCustomerInput').val('').trigger('input');
+            }
             $('#customerModal').modal('show').on('shown.bs.modal', function (event) {
                 $('#findCustomerInput').focus();
             });
@@ -596,7 +608,9 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
             $('#newCustomerModal').modal('hide');
             $('#newMachineModal').modal('hide');
 
-            $('#machineModal').modal('show');
+            $('#machineModal').modal('show').on('shown.bs.modal', function (event) {
+                $('#findMachineInput').focus();
+            });
         }
 
         function showModalNewCustomer() {
@@ -633,42 +647,18 @@ las modificaciones deseadas. Para indicar el código modificado se incluirá pre
         }
 
         $(document).ready(function () {
-            $("#findCustomerInput").autocomplete({
-                autoFocus: true,
-                source: function (request, response) {
-                    $.ajax({
-                        method: "POST",
-                        url: '{{ fsc.url() }}',
-                        data: {
-                            action: 'findCustomer',
-                            term: request.term,
-                            ajax: true,
-                        },
-                        dataType: "json",
-                        success: function (results) {
-                            response(results.customers);
-                        },
-                        error: function (msg) {
-                            alert(msg.status + " " + msg.responseText);
-                        }
-                    });
-                },
-                select: function (event, ui) {
-                    if (ui.item.key !== null) {
-                        const value = ui.item.value.split(" | ");
-                        if (value.length > 1) {
-                            saveCustomer(value[0]);
-                        }
-                    }
-                },
-                open: function (event, ui) {
-                    $(this).autocomplete('widget').css('z-index', 1500);
-                    return false;
-                }
+            // los buscadores filtran el listado de su modal, como en los documentos de venta
+            modalListSearch({
+                input: '#findCustomerInput',
+                list: '#findCustomerList',
+                button: '#findCustomerBtn',
+                action: 'autocompleteCustomer',
+                url: '{{ fsc.url() }}?ajax=1'
             });
+            modalListSearch(machineSearch);
 
             $(document).on('click', '#customerModal .clickableRow', function () {
-                saveCustomer($(this).data('codcliente'));
+                saveCustomer($(this).attr('data-codcliente'));
             });
 
             $(document).on('click', '#machineModal .clickableRow', function () {

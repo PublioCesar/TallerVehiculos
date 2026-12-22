@@ -7,13 +7,16 @@
             </column>
         </group>
         <group name="print-pdf">
-            <column name="print-works-net" order="1100">
+            <column name="print-works-dtopor" order="1100">
+                <widget type="checkbox" fieldname="print_pdf_work_dtopor"/>
+            </column>
+            <column name="print-works-net" order="1110">
                 <widget type="checkbox" fieldname="print_pdf_work_net"/>
             </column>
-            <column name="print-signature-box" order="1110">
+            <column name="print-signature-box" order="1120">
                 <widget type="checkbox" fieldname="print_pdf_signature_box"/>
             </column>
-            <column name="print-text-blocks" order="1120">
+            <column name="print-text-blocks" order="1130">
                 <widget type="checkbox" fieldname="print_pdf_text_blocks"/>
             </column>
         </group>

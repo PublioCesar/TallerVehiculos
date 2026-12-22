@@ -33,12 +33,12 @@
                     <values source="serviciosat_maquinas" fieldcode="idmaquina" fieldtitle="nombre"/>
                 </widget>
             </column>
-           <column name="tuition" title="tuition" order="120">
+            <column name="tuition" title="tuition" order="120">
                 <widget type="autocomplete" fieldname="idmaquina" onclick="EditMaquinaAT">
                     <values source="serviciosat_maquinas" fieldcode="idmaquina" fieldtitle="referencia"/>
                 </widget>
             </column>
-           <column name="vehicle-identication-number" title="vehicle-identication-number" numcolumns="2" order="130">
+            <column name="vehicle-identication-number" title="vehicle-identication-number" numcolumns="2" order="130">
                 <widget type="autocomplete" fieldname="idmaquina" onclick="EditMaquinaAT">
                     <values source="serviciosat_maquinas" fieldcode="idmaquina" fieldtitle="numserie"/>
                 </widget>
@@ -49,13 +49,13 @@
             <column name="date" order="150">
                 <widget type="date" fieldname="fecha" required="true"/>
             </column>
-            <column name="hour" order="160">
+            <column name="hour" overwrite="true" numcolumns="1" order="160">
                 <widget type="time" fieldname="hora" required="true"/>
             </column>
             <column name="departure-date" order="170">
                 <widget type="date" fieldname="fechasalida"/>
             </column>
-            <column name="departure-hour" order="180">
+            <column name="departure-hour" numcolumns="1" order="180">
                 <widget type="time" fieldname="horasalida"/>
             </column>
         </group>    

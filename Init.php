@@ -3,6 +3,8 @@
 namespace FacturaScripts\Plugins\TallerVehiculos;
 
 use FacturaScripts\Core\Template\InitClass;
+use FacturaScripts\Dinamic\Lib\ExportManager;
+use FacturaScripts\Core\Plugins;
 use FacturaScripts\Core\Tools;
 
 /**
@@ -16,11 +18,17 @@ class Init extends InitClass
     public function init(): void
     {
         // se ejecuta cada vez que carga FacturaScripts (si este plugin está activado).
-        $this->loadExtension(new Extension\Controller\ListFabricante());
+        $this->loadExtension(new Extension\Controller\EditCliente());
         $this->loadExtension(new Extension\Controller\EditMaquinaAT());
-        $this->loadExtension(new Extension\Controller\ListServicioAT());
         $this->loadExtension(new Extension\Controller\EditServicioAT());
+        $this->loadExtension(new Extension\Controller\ListFabricante());
+        $this->loadExtension(new Extension\Controller\ListServicioAT());
         $this->loadExtension(new Extension\Controller\NewServicioAT());
+        $this->loadExtension(new Extension\Lib\ServiceToInvoice());
+
+        // un PDF propio para los servicios, con más prioridad que el parent
+        ExportManager::addOptionModel('TallerPDFServiciosExport', 'PDF', 'ServicioAT', 10);
+        if (Plugins::isEnabled('PlantillasPDF')) ExportManager::addOptionModel('TallerPlantillasPDFServiciosExport', 'PDF', 'ServicioAT', 10);
     }
 
     public function uninstall(): void
@@ -79,7 +87,8 @@ class Init extends InitClass
         ];
         $taller = [
             'title' => 'Resguardo de depósito:',
-            'print_pdf_work_net' => '1',
+            'print_pdf_work_dtopor' => '',
+            'print_pdf_work_net' => '', 
             'print_pdf_signature_box' => '1',
             'print_pdf_text_blocks' => '1',
             'document_title' => 'Número de depósito:',

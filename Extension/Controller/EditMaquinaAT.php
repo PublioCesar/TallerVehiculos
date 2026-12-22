@@ -3,7 +3,10 @@
 namespace FacturaScripts\Plugins\TallerVehiculos\Extension\Controller;
 
 use Closure;
-use FacturaScripts\Core\DbQuery;
+//use FacturaScripts\Core\DbQuery;
+//use FacturaScripts\Core\Tools;
+use FacturaScripts\Core\Where;
+use FacturaScripts\Dinamic\Model\CodeModel;
 
 /**
  * Para modificar el comportamiento o añadir pestañas o secciones a controladores de otros plugins (o del core)
@@ -53,21 +56,37 @@ class EditMaquinaAT
             // tu código aquí
             // loadData() se ejecuta tras el loadData() del controlador. Recibe los parámetros $viewName y $view.
             // personalizamos rotulos de algunos campos y cargamos opciones del select fabricantes
-            $column = $this->tab($viewName)->columnForField('nombre');
-            if($column && $column->order) {
-                $column->title='vehicle';
+            switch ($viewName) {
+                case 'EditMaquinaAT':
+                    // personalizamos rotulos de algunos campos y cargamos opciones del select fabricantes
+                    $column = $this->tab($viewName)->columnForField('nombre');
+                    if($column && $column->order) {
+                        $column->title='vehicle';
+                    }
+
+                    $column = $this->tab($viewName)->columnForField('numserie');
+                    if($column && $column->order) {
+                        $column->title='vehicle-identication-number';
+                    }
+
+                    $column = $this->tab($viewName)->columnForField('referencia');
+                    if($column && $column->order) {
+                        $column->title='tuition';
+                    }
+
+                    // si existe el filtro fabricantes, lo modificamos (suele llamarse
+                    // 'codfabricante' en ListMaquinaAT o 'manufacturer' en EditMaquinaAT)
+                    $column = $this->tab($viewName)->columnForName('manufacturer');
+                    if($column && $column->widget->getType() === 'select') {
+                        $where = [Where::eq('fabricavehiculos', true)];
+                        $values = CodeModel::all('fabricantes', 'codfabricante', 'nombre', true, $where);
+                        $column->widget->setValuesFromCodeModel($values);
+                    }    
+                    break;
             }
 
-            $column = $this->tab($viewName)->columnForField('numserie');
-            if($column && $column->order) {
-                $column->title='vehicle-identication-number';
-            }
 
-            $column = $this->tab($viewName)->columnForField('referencia');
-            if($column && $column->order) {
-                $column->title='tuition';
-            }
-
+/*
             $fabricantesTrv = DbQuery::table('fabricantes')->whereFabricavehiculos('1')->orderBy('nombre', 'ASC')->get();
             $column = $this->tab($viewName)->columnForName('manufacturer');
             if($column && $column->widget->getType() === 'select') {
@@ -77,6 +96,7 @@ class EditMaquinaAT
                 }
                 $column->widget->setValuesFromArray($values, true);
             }
+*/
         };
     }
 
