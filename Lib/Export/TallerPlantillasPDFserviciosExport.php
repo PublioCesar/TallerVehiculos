@@ -64,10 +64,16 @@ class TallerPlantillasPDFserviciosExport extends parentClass
         $this->workData($model);
         $this->printSignatureBox($model);
         $this->printTextBlocks($model);
+
+        if ((bool)Tools::settings('servicios', 'print_pdf_text_blocks', false) 
+            & !empty(Tools::settings('servicios', 'print_pdf_footer_text', ''))) {
+            $this->template->writeHTML('<br>');
+        }
+
         $this->footerData($model);
         return false;
     }
-
+    
     /**
      * @param ServicioAT $model
      */
@@ -249,192 +255,166 @@ class TallerPlantillasPDFserviciosExport extends parentClass
             return;
         }
 
-        $headers = [
-            Tools::trans('from-date'),
-            Tools::trans('from-hour'),
-            Tools::trans('until-date'),
-            Tools::trans('until-hour'),
-            Tools::trans('observations'),
+        // titulo, valor, visible
+        // en 'value' añadimos la función anónima que será llamada en el foreach
+        $campos = [
+            [
+                'title'   => Tools::trans('from-date'),
+                'value'   => fn($work) => $work->fechainicio,
+                'visible' => true,
+            ],
+            [
+                'title'   => Tools::trans('from-hour'),
+                'value'   => fn($work) => $work->horainicio,
+                'visible' => true,
+            ],
+            [
+                'title'   => Tools::trans('until-date'),
+                'value'   => fn($work) => $work->fechafin,
+                'visible' => true,
+            ],
+            [
+                'title'   => Tools::trans('until-hour'),
+                'value'   => fn($work) => $work->horafin,
+                'visible' => true,
+            ],
+            [
+                'title'   => Tools::trans('obvervations'),
+                'value'   => fn($work) => nl2br((string) $work->observaciones),
+                'visible' => true,
+            ],
+            [
+                'title'   => Tools::trans('reference'),
+                'value'   => fn($work) => $work->referencia,
+                'visible' => Tools::settings('servicios', 'print_pdf_work_reference', false),
+            ],
+            [
+                'title'   => Tools::trans('description'),
+                'value'   => fn($work) => $work->descripcion,
+                'visible' => Tools::settings('servicios', 'print_pdf_work_description', false),
+            ],
+            [
+                'title'   => Tools::trans('quantity'),
+                'value'   => fn($work) => $work->cantidad,
+                'visible' => Tools::settings('servicios', 'print_pdf_work_quantity', false),
+            ],
+            [
+                'title'   => Tools::trans('price'),
+                'value'   => fn($work) => Tools::money($work->precio),
+                'visible' => Tools::settings('servicios', 'print_pdf_work_price', false),
+            ],
+            [
+                'title'   => Tools::trans('percentage-discount'),
+                'value'   => fn($work) => Tools::number($work->dtopor, 2) . ' %',
+                'visible' => Tools::settings('servicios', 'print_pdf_work_dtopor', false),
+            ],
+            [
+                'title'   => Tools::trans('net'),
+                'value'   => fn($work) => Tools::money(($work->precio - ($work->precio * $work->dtopor / 100)) * $work->cantidad),
+                'visible' => Tools::settings('servicios', 'print_pdf_work_net', false),
+            ],
+            [
+                'title'   => Tools::trans('hours'),
+                'value'   => fn($work) => $work->calculateHours(),
+                'visible' => Tools::settings('servicios', 'print_pdf_work_hours', false),
+            ],
         ];
 
-        if (Tools::settings('servicios', 'print_pdf_work_reference', false)) {
-            $headers[] = Tools::trans('reference');
-        }
+        // filtramos y dejamos solo las columnas visibles
+        $columnasVisibles = array_filter(
+            $campos,
+            fn(array $campo): bool => (bool) ($campo['visible'] ?? false)
+        );
 
-        if (Tools::settings('servicios', 'print_pdf_work_description', false)) {
-            $headers[] = Tools::trans('description');
-        }
-
-        if (Tools::settings('servicios', 'print_pdf_work_quantity', false)) {
-            $headers[] = Tools::trans('quantity');
-        }
-
-        if (Tools::settings('servicios', 'print_pdf_work_price', false)) {
-            $headers[] = Tools::trans('price');
-        }
-
-        if (Tools::settings('servicios', 'print_pdf_work_dtopor', false)) {
-            $headers[] = Tools::trans('percentage-discount');
-        }
-
-        if (Tools::settings('servicios', 'print_pdf_work_net', false)) {
-            $headers[] = Tools::trans('net');
-        }
-
-        if (Tools::settings('servicios', 'print_pdf_work_hours', false)) {
-            $headers[] = Tools::trans('hours');
-        }
+        $headers = array_column($columnasVisibles, 'title');
 
         $rows = [];
         foreach ($works as $work) {
-            $dataWork = [
-                $work->fechainicio,
-                $work->horainicio,
-                $work->fechafin,
-                $work->horafin,
-                nl2br($work->observaciones)
-            ];
-
-            if (Tools::settings('servicios', 'print_pdf_work_reference', false)) {
-                $dataWork[] = $work->referencia;
+            $dataWork = [];
+            foreach ($columnasVisibles as $campo) {
+                $dataWork[] = ($campo['value'])($work); //llamada a la función anónima
             }
-
-            if (Tools::settings('servicios', 'print_pdf_work_description', false)) {
-                $dataWork[] = $work->descripcion;
-            }
-
-            if (Tools::settings('servicios', 'print_pdf_work_quantity', false)) {
-                $dataWork[] = $work->cantidad;
-            }
-
-            if (Tools::settings('servicios', 'print_pdf_work_price', false)) {
-                $dataWork[] = Tools::money($work->precio);
-            }
-
-            if (Tools::settings('servicios', 'print_pdf_work_dtopor', false)) {
-                $dataWork[] = Tools::number($work->dtopor, 2) . ' %';
-            }
-
-            if (Tools::settings('servicios', 'print_pdf_work_net', false)) {
-                $dataWork[] = Tools::money(($work->precio - ($work->precio * $work->dtopor / 100)) * $work->cantidad);
-            }
-
-            if (Tools::settings('servicios', 'print_pdf_work_hours', false)) {
-                $dataWork[] = Tools::number($work->calculateHours());
-            }
-
             $rows[] = $dataWork;
         }
 
         $this->addTablePage($headers, $rows, [], Tools::trans('works'));
     }
 
-   /**
-     * Imprime cuadro de firmas.
+    /**
+     * Imprime cuadro de firmas configurados en ajustes respetando el estilo de la plantilla activa.
      */
     protected function printSignatureBox(): void
     {
-        $titulo = '';
+        if (false === (bool)Tools::settings('servicios', 'print_pdf_signature_box', false)) {
+            return;
+        }
+
         $datos = [];
-        $titulosColumnas = ['', ''];
+    //    $firma = Tools::fixHtml('<div class="end-text" style="text-align: center; color: #777777;"><br>' . Tools::trans('client-signature') . '<br><br><br></div>');
+        $firma = Tools::fixHtml(
+            '<table style="border: none; border-collapse: collapse;">'
+            . '<tr><td style="width: 90px; height: 15mm; vertical-align: middle; text-align: center; color: #b3b3b3;">'
+            . str_replace(' ', '<br>', Tools::trans('client-signature'))
+            . '</td></tr></table>'
+        );
 
-        $colOptiones = array('texto' => ['justification' => 'left', 'width' => 450], 'firma' => ['heigth' => 100,'justification' => 'center']);
-        $opciones = ['width' => 534, 'showHeadings' => 0, 'shaded' => 0, 'cols' => $colOptiones];
-
-        if (Tools::settings('servicios', 'signature_box_title', '')) {
-            $titulo = Tools::fixHtml('<div class="text-center">' .Tools::settings('servicios', 'signature_box_title', '') . '</div>');
+        for ($i = 1; $i <= 5; $i++) {
+            $texto = (string) Tools::settings('servicios', 'signature_box_text_' . $i, '');
+            if ($texto !== '') {
+                $datos[] = [
+                    Tools::fixHtml($texto),
+                    $firma,
+                ];
+            }
         }
 
-        if (Tools::settings('servicios', 'signature_box_text_1', '')) {
-            $datos[] = [
-                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_1', '')),
-                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
-            ];
+        if (empty($datos)) {
+            return;
         }
 
-        if (Tools::settings('servicios', 'signature_box_text_2', '')) {
-            $datos[] = [
-                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_2', '')),
-                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
-            ];
-        }
+        $titulo = (string) Tools::settings('servicios', 'signature_box_title', '');
+        $tituloHtml = $titulo !== ''
+            ? Tools::fixHtml('<div class="text-center">' . $titulo . '</div>')
+            : '';
 
-        if (Tools::settings('servicios', 'signature_box_text_3', '')) {
-            $datos[] = [
-                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_3', '')),
-                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
-//                Tools::fixHtml('<div class="end-text">' . Tools::trans('client-signature') . '</div>'),
-            ];
-        }
-
-        if (Tools::settings('servicios', 'signature_box_text_4', '')) {
-            $datos[] = [
-                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_4', '')),
-                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
-            ];
-        }
-
-        if (Tools::settings('servicios', 'signature_box_text_5', '')) {
-            $datos[] = [
-                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_5', '')),
-                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
-            ];
-        }
-
-        $this->addTablePage($titulosColumnas, $datos, [], $titulo);
+        $this->addTablePage(['', ''], $datos, [], $tituloHtml);
     }
 
-   /**
-     * Imprime bloques de texto.
+    /**
+     * imprime bloques de texto configurados en los ajustes
      */
     protected function printTextBlocks(): void
     {
-        if (Tools::settings('servicios', 'block_title_1', '')) {
-            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_1', '') . '</strong>');
-        }
- 
-        if (Tools::settings('servicios', 'block_text_1', '')) {
-            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_1', '') . '</div>');
+        if (false === (bool)Tools::settings('servicios', 'print_pdf_text_blocks', false)) {
+            return;
         }
 
-        if (Tools::settings('servicios', 'block_title_2', '') || Tools::settings('servicios', 'block_text_2', '')) $this->template->writeHTML('<br>');
+        $html = '';
 
-        if (Tools::settings('servicios', 'block_title_2', '')) {
-            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_2', '') . '</strong>');
-        }
- 
-        if (Tools::settings('servicios', 'block_text_2', '')) {
-            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_2', '') . '</div>');
-        }
+        for ($i = 1; $i <= 5; $i++) {
+            $titulo = trim((string) Tools::settings('servicios', 'block_title_' . $i, ''));
+            $texto  = trim((string) Tools::settings('servicios', 'block_text_' . $i, ''));
 
-        if (Tools::settings('servicios', 'block_title_3', '') || Tools::settings('servicios', 'block_text_3', '')) $this->template->writeHTML('<br>');
+            if ($titulo === '' && $texto === '') {
+                continue;
+            }
 
-        if (Tools::settings('servicios', 'block_title_3', '')) {
-            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_3', '') . '</strong>');
-        }
- 
-        if (Tools::settings('servicios', 'block_text_3', '')) {
-            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_3', '') . '</div>');
-        }
+            // Añade separación solo si ya se ha pintado algún bloque anterior
+            if ($html !== '') {
+                $html .= '<br>';
+            }
 
-        if (Tools::settings('servicios', 'block_title_4', '') || Tools::settings('servicios', 'block_text_4', '')) $this->template->writeHTML('<br>');
+            if ($titulo !== '') {
+                $html .= '<div><strong>' . Tools::fixHtml($titulo) . '</strong></div>';
+            }
 
-        if (Tools::settings('servicios', 'block_title_4', '')) {
-            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_4', '') . '</strong>');
-        }
- 
-        if (Tools::settings('servicios', 'block_text_4', '')) {
-            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_4', '') . '</div>');
+            if ($texto !== '') {
+                $html .= '<div>' . nl2br(Tools::fixHtml($texto)) . '</div>';
+            }
         }
 
-        if (Tools::settings('servicios', 'block_title_5', '') || Tools::settings('servicios', 'block_text_5', '')) $this->template->writeHTML('<br>');
-
-        if (Tools::settings('servicios', 'block_title_5', '')) {
-            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_5', '') . '</strong>');
-        }
- 
-        if (Tools::settings('servicios', 'block_text_5', '')) {
-            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_5', '') . '</div>');
+        if ($html !== '') {
+            $this->template->writeHTML($html);
         }
     }
 }
