@@ -48,8 +48,8 @@ class ServiceToInvoice
             }
 
             if (Tools::settings('servicios', 'document_observations') && $service->observaciones) {
-                if ($newAlbaran->observaciones) $newAlbaran->observaciones .= "\n"
-                    . $service->observaciones;
+                if ($newAlbaran->observaciones) $newAlbaran->observaciones .= "\n";
+                $newAlbaran->observaciones .= $service->observaciones;
             }
             return $newAlbaran;
         };
@@ -64,8 +64,8 @@ class ServiceToInvoice
             }
 
             if (Tools::settings('servicios', 'document_observations') && $service->observaciones) {
-                if ($newEstimation->observaciones) $newEstimation->observaciones .= "\n"
-                    . $service->observaciones;
+                if ($newEstimation->observaciones) $newEstimation->observaciones .= "\n";
+                $newEstimation->observaciones .= $service->observaciones;
             }
             return $newEstimation;
         };
@@ -81,8 +81,8 @@ class ServiceToInvoice
             }
             
             if (Tools::settings('servicios', 'document_observations') && $service->observaciones) {
-                if ($newInvoice->observaciones) $newInvoice->observaciones .= "\n"
-                    . $service->observaciones;
+                if ($newInvoice->observaciones) $newInvoice->observaciones .= "\n";
+                $newInvoice->observaciones .= $service->observaciones;
             }
             return $newInvoice;
         };
