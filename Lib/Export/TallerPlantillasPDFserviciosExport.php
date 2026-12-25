@@ -20,9 +20,10 @@
 namespace FacturaScripts\Plugins\TallerVehiculos\Lib\Export;
 
 use FacturaScripts\Plugins\Servicios\Lib\Export\PlantillasPDFserviciosExport as parentClass;
+//use FacturaScripts\Dinamic\Lib\Export\PlantillasPDFserviciosExport as parentClass;
 use FacturaScripts\Core\Tools;
+use FacturaScripts\Dinamic\Model\Pais;
 use FacturaScripts\Dinamic\Model\ServicioAT;
-//use FacturaScripts\Plugins\PlantillasPDF\Lib\Export\PDFExport;
 
 /**
  * Description of PlantillasPDFserviciosExport
@@ -53,17 +54,16 @@ class TallerPlantillasPDFserviciosExport extends parentClass
         $this->template->initMpdf();
         $this->template->initHtml();
 
-
         $this->titleData($model);
-
-
         $this->serviceData($model, $columns);
-        $this->descriptionData($model);
-        $this->materialData($model);
-        $this->solutionData($model);
-        $this->observationData($model);
         $this->machineData($model);
+        $this->descriptionData($model);        
+        $this->materialData($model);
+        $this->solutionData($model);        
+        $this->observationData($model);
         $this->workData($model);
+        $this->printSignatureBox($model);
+        $this->printTextBlocks($model);
         $this->footerData($model);
         return false;
     }
@@ -75,103 +75,7 @@ class TallerPlantillasPDFserviciosExport extends parentClass
     {
         $titulo = Tools::settings('servicios', 'title', false) ?: Tools::trans('service') . ':';
         $titulo .= ' ' . $model->codigo;
-
         $this->template->writeHTML(nl2br('<div class="seccondary-box title">' . $titulo . '</div>'));
-    }
-
-
-
-
-
-    /**
-     * Escribe la descripción del servicio, si hay y está activada en los ajustes.
-     *
-     * @param ServicioAT $model servicio.
-     */
-/*    protected function descriptionData(ServicioAT $model): void
-    {
-        if (empty($model->descripcion)
-            || false === (bool)Tools::settings('servicios', 'print_pdf_description', false)) {
-            return;
-        }
-
-        $headers = [Tools::trans('description')];
-        $rows = [[nl2br($model->descripcion)]];
-        $this->addTablePage($headers, $rows, [], '');
-    }
-
-    /**
-     * Escribe el pie de texto configurado.
-     *
-     * @param ServicioAT $model servicio.
-     */
-/*    protected function footerData(ServicioAT $model): void
-    {
-        $this->template->writeHTML(nl2br(Tools::settings('servicios', 'print_pdf_footer_text', '')));
-    }
-
-    /**
-     * Añade la tabla con la información de las máquinas del servicio, si la opción está activada.
-     *
-     * @param ServicioAT $model
-     */
-/*    protected function machineData(ServicioAT $model): void
-    {
-        $machines = $model->getMachines();
-        if (empty($machines) || false === (bool)Tools::settings('servicios', 'print_pdf_machine_info', false)) {
-            return;
-        }
-
-        $headers = [
-            Tools::trans('name'),
-            Tools::trans('serial-number'),
-            Tools::trans('description'),
-        ];
-
-        $rows = [];
-        foreach ($machines as $machine) {
-            $rows[] = [
-                $machine->nombre,
-                $machine->numserie,
-                $machine->descripcion,
-            ];
-        }
-
-        $this->addTablePage($headers, $rows, [], Tools::trans('machines'));
-    }
-
-    /**
-     * Escribe el material del servicio, si hay y está activado en los ajustes.
-     *
-     * @param ServicioAT $model servicio.
-     */
-/*    protected function materialData(ServicioAT $model): void
-    {
-        if (empty($model->material)
-            || false === (bool)Tools::settings('servicios', 'print_pdf_material', false)) {
-            return;
-        }
-
-        $headers = [Tools::trans('material')];
-        $rows = [[nl2br($model->material)]];
-        $this->addTablePage($headers, $rows, [], '');
-    }
-
-    /**
-     * Escribe las observaciones del servicio, si hay y están activadas en los ajustes.
-     *
-     * @param ServicioAT $model servicio.
-     */
-/*    protected function observationData(ServicioAT $model): void
-    {
-        if (empty($model->observaciones)
-            || false === (bool)Tools::settings('servicios', 'print_pdf_observations', false)) {
-            return;
-        }
-
-        $headers = [Tools::trans('observations')];
-        $rows = [[nl2br($model->observaciones)]];
-        $this->addTablePage($headers, $rows, [], '');
     }
 
     /**
@@ -180,63 +84,160 @@ class TallerPlantillasPDFserviciosExport extends parentClass
      * @param ServicioAT $model
      * @param array $columns
      */
-/*    protected function serviceData(ServicioAT $model, array $columns): void
+    protected function serviceData(ServicioAT $model, array $columns): void
     {
-        $excludeFields = ['idmaquina', 'idtipo', 'neto', 'codalmacen', 'idprioridad', 'material', 'descripcion', 'solucion', 'observaciones'];
-
-        if (false === (bool)Tools::settings('servicios', 'print_pdf_agent', false)) {
-            $excludeFields[] = 'codagente';
-        }
-
-        if (false === (bool)Tools::settings('servicios', 'print_pdf_assigned', false)) {
-            $excludeFields[] = 'asignado';
-        }
-
-        $dataModel = $this->getModelColumnsData($model, $columns);
-        foreach ($excludeFields as $field) {
-            if (isset($dataModel[$field])) {
-                unset($dataModel[$field]);
-            }
-        }
+        // claves y orden en que se desean visualizar
+        $claves = array_fill_keys(['fechaentrada', 'fechasalida', 'codcliente', 'cifnif', 'direccion'
+            , 'contacto', 'codagente', 'asignado', 'fechagarantia'], null);
 
         $subject = $model->getSubject();
+        $datos = $this->getModelColumnsData($model, $columns);
+        $dataModel = array_replace($claves, array_intersect_key($datos, $claves));
+
+        $partesEntrada = array_filter([
+            (Tools::settings('servicios', 'document_start_date') && !empty($model->fecha)) ? str_replace('-', '/', $model->fecha) : null,
+            (Tools::settings('servicios', 'document_start_hour') && !empty($model->hora)) ? substr($model->hora, 0, 5) : null,
+        ]);
+
+        if ($partesEntrada){
+            $dataModel['fechaentrada'] = [
+                'title' => Tools::trans('entry-date'),
+                'value' => implode(' ', $partesEntrada),
+            ];
+        }else{
+            unset($dataModel['fechaentrada']);
+        }
+
+        $partesSalida = array_filter([
+            (Tools::settings('servicios', 'document_end_date') && !empty($model->fechasalida)) ? str_replace('-', '/', $model->fechasalida) : null,
+            (Tools::settings('servicios', 'document_end_hour') && !empty($model->horasalida)) ? substr($model->horasalida, 0, 5) : null,
+        ]);
+
+        if ($partesSalida){
+            $dataModel['fechasalida'] = [
+                'title' => Tools::trans('departure-date'),
+                'value' => implode(' ', $partesSalida),
+            ];
+        }else{
+            unset($dataModel['fechasalida']);
+        }
+
         $tipoidfiscal = empty($subject->tipoidfiscal) ? Tools::trans('cifnif') : $subject->tipoidfiscal;
-        $dataModel[$tipoidfiscal] = [
+        $dataModel['cifnif'] = [
             'title' => $tipoidfiscal,
             'value' => $subject->cifnif,
         ];
 
-        $dataModel['address'] = [
+        $partesDireccionLinea1 = array_filter([
+            !empty($subject->getDefaultAddress()->direccion) ? $subject->getDefaultAddress()->direccion : null,
+            !empty($subject->getDefaultAddress()->apartado) ? $subject->getDefaultAddress()->apartado : null,
+        ]);
+        $direccion = implode(', ', $partesDireccionLinea1);
+
+        $partesDireccionCiudad = array_filter([
+            !empty($subject->getDefaultAddress()->ciudad) ? $subject->getDefaultAddress()->ciudad : null,
+            !empty($subject->getDefaultAddress()->provincia) ? '(' . $subject->getDefaultAddress()->provincia . ')' : null,
+        ]);
+        $ciudad = implode(' ', $partesDireccionCiudad);
+
+        $partesDireccionLinea2 = array_filter([
+            !empty($subject->getDefaultAddress()->codpostal) ? $subject->getDefaultAddress()->codpostal : null,
+            !empty($ciudad) ? $ciudad : null,
+            !empty($subject->getDefaultAddress()->codpais) ? $subject->getDefaultAddress()->codpais : null,
+            !empty($subject->getDefaultAddress()->codpais) ? Pais::findWhereEq('codpais', $subject->getDefaultAddress()->codpais)->nombre : null,
+        ]);
+        $direccion .= (empty($direccion) ? '' : '<br/>') . implode(', ', $partesDireccionLinea2);
+
+        $dataModel['direccion'] = [
             'title' => Tools::trans('address'),
-            'value' => $subject->getDefaultAddress()->direccion,
+            'value' => $direccion,
         ];
+
+        $partesContacto = array_filter([
+            !empty($model->telefono1) ? $model->telefono1 : null,
+            !empty($model->telefono2) ? $model->telefono2 : null,
+            !empty($subject->email) ? $subject->email : null,
+        ]);
+        if ($partesContacto){
+            $dataModel['contacto'] = [
+                'title' => Tools::trans('contact'),
+                'value' => implode(' · ', $partesContacto),
+            ];
+        }else{
+            unset($dataModel['contacto']);
+        }
+
+        if (false === (bool)Tools::settings('servicios', 'print_pdf_agent', false)) {
+            unset($dataModel['codagente']);
+        }
+
+        if (false === (bool)Tools::settings('servicios', 'print_pdf_assigned', false)) {
+            unset($dataModel['asignado']);
+        }
+
+        if (empty($model->fechagarantia)) {
+            unset($dataModel['fechagarantia']);
+        }
 
         $this->template->addDualColumnTable($dataModel);
     }
 
     /**
-     * Escribe la solución del servicio, si hay y está activada en los ajustes.
+     * Añade la tabla con la información de las máquinas del servicio, si la opción está activada.
      *
-     * @param ServicioAT $model servicio.
+     * @param ServicioAT $model
      */
-/*    protected function solutionData(ServicioAT $model): void
+    protected function machineData(ServicioAT $model): void
     {
-        if (empty($model->solucion)
-            || false === (bool)Tools::settings('servicios', 'print_pdf_solution', false)) {
+        $machines = $model->getMachines();
+        if (empty($machines) || false === (bool)Tools::settings('servicios', 'print_pdf_machine_info', false)) {
             return;
         }
 
-        $headers = [Tools::trans('solution')];
-        $rows = [[nl2br($model->solucion)]];
-        $this->addTablePage($headers, $rows, [], '');
+        $headers = [
+            Tools::trans('vehicle'),
+            Tools::trans('vehicle-identication-number'),
+            Tools::trans('tuition'),
+            Tools::trans('odometer'),
+        ];
+
+        $rows = [];
+        foreach ($machines as $machine) {
+            $rows[] = [
+                $machine->nombre,
+                $machine->numserie,
+                $machine->referencia,
+                $model->odometro . ' ' . $machine->unidadodometro,
+            ];
+        }
+
+//        $this->addTablePage($headers, $rows, [], Tools::trans('machines'));
+        $this->addTablePage($headers, $rows, []);
+/*
+            $html = '<table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">';
+            $html .= '<tr>';
+            foreach ($headers as $header) {
+                $html .= '<td style="border: none; padding: 2px;"><strong>' . $header . '</td>';
+            }
+            $html .= '</tr><tr>';
+            foreach ($rows as $machine) {
+                $html .= '<td>' . $machine[0] . '</td>';
+                $html .= '<td>' . $machine[1] . '</td>';
+                $html .= '<td>' . $machine[2] . '</td>';
+                $html .= '<td>' . $machine[3] . '</td>';
+            }
+            $html .= '</tr></table>';
+            $this->template->writeHTML($html);
+*/
     }
+
 
     /**
      * Añade la tabla con los trabajos del servicio, si la opción está activada.
      *
      * @param ServicioAT $model
      */
-/*    protected function workData(ServicioAT $model): void
+    protected function workData(ServicioAT $model): void
     {
         if (false === (bool)Tools::settings('servicios', 'print_pdf_works', false)) {
             return;
@@ -272,6 +273,18 @@ class TallerPlantillasPDFserviciosExport extends parentClass
             $headers[] = Tools::trans('price');
         }
 
+        if (Tools::settings('servicios', 'print_pdf_work_dtopor', false)) {
+            $headers[] = Tools::trans('percentage-discount');
+        }
+
+        if (Tools::settings('servicios', 'print_pdf_work_net', false)) {
+            $headers[] = Tools::trans('net');
+        }
+
+        if (Tools::settings('servicios', 'print_pdf_work_hours', false)) {
+            $headers[] = Tools::trans('hours');
+        }
+
         $rows = [];
         foreach ($works as $work) {
             $dataWork = [
@@ -298,10 +311,130 @@ class TallerPlantillasPDFserviciosExport extends parentClass
                 $dataWork[] = Tools::money($work->precio);
             }
 
+            if (Tools::settings('servicios', 'print_pdf_work_dtopor', false)) {
+                $dataWork[] = Tools::number($work->dtopor, 2) . ' %';
+            }
+
+            if (Tools::settings('servicios', 'print_pdf_work_net', false)) {
+                $dataWork[] = Tools::money(($work->precio - ($work->precio * $work->dtopor / 100)) * $work->cantidad);
+            }
+
+            if (Tools::settings('servicios', 'print_pdf_work_hours', false)) {
+                $dataWork[] = Tools::number($work->calculateHours());
+            }
+
             $rows[] = $dataWork;
         }
 
         $this->addTablePage($headers, $rows, [], Tools::trans('works'));
     }
-*/
+
+   /**
+     * Imprime cuadro de firmas.
+     */
+    protected function printSignatureBox(): void
+    {
+        $titulo = '';
+        $datos = [];
+        $titulosColumnas = ['', ''];
+
+        $colOptiones = array('texto' => ['justification' => 'left', 'width' => 450], 'firma' => ['heigth' => 100,'justification' => 'center']);
+        $opciones = ['width' => 534, 'showHeadings' => 0, 'shaded' => 0, 'cols' => $colOptiones];
+
+        if (Tools::settings('servicios', 'signature_box_title', '')) {
+            $titulo = Tools::fixHtml('<div class="text-center">' .Tools::settings('servicios', 'signature_box_title', '') . '</div>');
+        }
+
+        if (Tools::settings('servicios', 'signature_box_text_1', '')) {
+            $datos[] = [
+                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_1', '')),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
+            ];
+        }
+
+        if (Tools::settings('servicios', 'signature_box_text_2', '')) {
+            $datos[] = [
+                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_2', '')),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
+            ];
+        }
+
+        if (Tools::settings('servicios', 'signature_box_text_3', '')) {
+            $datos[] = [
+                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_3', '')),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
+//                Tools::fixHtml('<div class="end-text">' . Tools::trans('client-signature') . '</div>'),
+            ];
+        }
+
+        if (Tools::settings('servicios', 'signature_box_text_4', '')) {
+            $datos[] = [
+                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_4', '')),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
+            ];
+        }
+
+        if (Tools::settings('servicios', 'signature_box_text_5', '')) {
+            $datos[] = [
+                Tools::fixHtml(Tools::settings('servicios', 'signature_box_text_5', '')),
+                Tools::fixHtml('<div class="end-text"><br>' . Tools::trans('client-signature') . '<br><br><br></div>'),
+            ];
+        }
+
+        $this->addTablePage($titulosColumnas, $datos, [], $titulo);
+    }
+
+   /**
+     * Imprime bloques de texto.
+     */
+    protected function printTextBlocks(): void
+    {
+        if (Tools::settings('servicios', 'block_title_1', '')) {
+            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_1', '') . '</strong>');
+        }
+ 
+        if (Tools::settings('servicios', 'block_text_1', '')) {
+            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_1', '') . '</div>');
+        }
+
+        if (Tools::settings('servicios', 'block_title_2', '') || Tools::settings('servicios', 'block_text_2', '')) $this->template->writeHTML('<br>');
+
+        if (Tools::settings('servicios', 'block_title_2', '')) {
+            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_2', '') . '</strong>');
+        }
+ 
+        if (Tools::settings('servicios', 'block_text_2', '')) {
+            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_2', '') . '</div>');
+        }
+
+        if (Tools::settings('servicios', 'block_title_3', '') || Tools::settings('servicios', 'block_text_3', '')) $this->template->writeHTML('<br>');
+
+        if (Tools::settings('servicios', 'block_title_3', '')) {
+            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_3', '') . '</strong>');
+        }
+ 
+        if (Tools::settings('servicios', 'block_text_3', '')) {
+            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_3', '') . '</div>');
+        }
+
+        if (Tools::settings('servicios', 'block_title_4', '') || Tools::settings('servicios', 'block_text_4', '')) $this->template->writeHTML('<br>');
+
+        if (Tools::settings('servicios', 'block_title_4', '')) {
+            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_4', '') . '</strong>');
+        }
+ 
+        if (Tools::settings('servicios', 'block_text_4', '')) {
+            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_4', '') . '</div>');
+        }
+
+        if (Tools::settings('servicios', 'block_title_5', '') || Tools::settings('servicios', 'block_text_5', '')) $this->template->writeHTML('<br>');
+
+        if (Tools::settings('servicios', 'block_title_5', '')) {
+            $this->template->writeHTML('<strong>' . Tools::settings('servicios', 'block_title_5', '') . '</strong>');
+        }
+ 
+        if (Tools::settings('servicios', 'block_text_5', '')) {
+            $this->template->writeHTML('<div>' . Tools::settings('servicios', 'block_text_5', '') . '</div>');
+        }
+    }
 }

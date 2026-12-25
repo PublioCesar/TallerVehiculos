@@ -205,6 +205,10 @@ class TallerPDFServiciosExport extends parentClass
             $data[] = ['key' => $this->i18n->trans('assigned'), 'value' => $model->asignado];
         }
 
+        if ($model->fechagarantia) {
+            $data[] = ['key' => $this->i18n->trans('warranty-until'), 'value' => str_replace('-', '/', $model->fechagarantia)];
+        }
+
         return $data;
     }
 
@@ -249,6 +253,10 @@ class TallerPDFServiciosExport extends parentClass
 
             if (Tools::settings('servicios', 'print_pdf_work_net', false)) {
                 $data[$this->i18n->trans('net')] = Tools::money(($work->precio - ($work->precio * $work->dtopor / 100)) * $work->cantidad);
+            }
+
+            if (Tools::settings('servicios', 'print_pdf_work_hours', false)) {
+                $data[$this->i18n->trans('hours')] = Tools::number($work->calculateHours());
             }
 
             $result[] = $data;
