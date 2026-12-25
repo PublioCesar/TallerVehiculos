@@ -1,7 +1,7 @@
 <?php
 /**
- * This file is part of Servicios plugin for FacturaScripts
- * Copyright (C) 2024-2026 Carlos Garcia Gomez <carlos@facturascripts.com>
+ * This file is part of TallerVehiculos plugin for FacturaScripts
+ * Copyright (C) 2017-2026 Carlos Garcia Gomez <carlos@facturascripts.com>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -20,7 +20,6 @@
 namespace FacturaScripts\Plugins\TallerVehiculos\Lib\Export;
 
 use FacturaScripts\Plugins\Servicios\Lib\Export\PlantillasPDFserviciosExport as parentClass;
-//use FacturaScripts\Dinamic\Lib\Export\PlantillasPDFserviciosExport as parentClass;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\Pais;
 use FacturaScripts\Dinamic\Model\ServicioAT;
