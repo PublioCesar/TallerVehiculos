@@ -154,7 +154,9 @@ class ServiceToInvoice
     {
         return function ($service, $newLine) {
             $newLine->descripcion = null;
-//            $newLine->dtopor = 0;
+            // ocultamos en esta linea los datos a cero (cantidad, precios, descuentos)
+            $newLine->mostrar_cantidad = false;
+            $newLine->mostrar_precio = false;
 
             // datos del servicio y vehículo en el cuerpo del documento
             if (!Tools::settings('servicios', 'service_vehicle_observations')){
