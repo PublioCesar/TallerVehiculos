@@ -22,6 +22,7 @@ namespace FacturaScripts\Plugins\TallerVehiculos\Extension\Controller;
 use Closure;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
+use FacturaScripts\Plugins\TallerVehiculos\Helper\ViewHelper;
 
 /**
  * Description of ListAlbaranCliente
@@ -38,9 +39,6 @@ class ListAlbaranCliente
     public function createViews(): Closure
     {
         return function () {
-            // ocultamos la pestaña original de líneas para evitar duplicados
-            unset($this->views['ListLineaAlbaranCliente']);
-
             // añadimos la nueva vista con los datos del vehículo
             $viewName = 'ListLineaAlbaranClienteVehiculo';
             $this->addView($viewName, 
@@ -103,6 +101,9 @@ class ListAlbaranCliente
             $this->addFilterCheckbox($viewName, 'recargo', 'surcharge', 'lineasalbaranescli.recargo', '<>', 0);
             $this->addFilterCheckbox($viewName, 'retencion', 'retention', 'lineasalbaranescli.codretencion', 'IS NOT', null);
             $this->addFilterCheckbox($viewName, 'suplido', 'supplied', 'lineasalbaranescli.suplido', '<>', 0);
+
+            // reemplaza la vista original en su misma posición
+            ViewHelper::replaceView($this, 'ListLineaAlbaranCliente', $viewName);
         };
     }
 }

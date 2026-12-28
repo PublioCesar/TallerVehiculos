@@ -57,7 +57,7 @@ class LineaAlbaranClienteVehiculo extends JoinModel
             'recargo'           => 'lineasalbaranescli.recargo',
             'irpf'              => 'lineasalbaranescli.irpf',
             'mostrarcantidad'   => 'lineasalbaranescli.mostrar_cantidad',
-            'mostrarprecio'     => 'lineasalbaranescli.mostrar_cantidad',
+            'mostrarprecio'     => 'lineasalbaranescli.mostrar_precio',
             'suplido'           => 'lineasalbaranescli.suplido',
             'idservicio'        => 'albaranescli.idservicio',
             'idmaquina'         => 'serviciosat_maquinas.idmaquina',

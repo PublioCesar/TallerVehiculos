@@ -45,6 +45,9 @@ class Init extends InitClass
         $this->loadExtension(new Extension\Controller\EditMaquinaAT());
         $this->loadExtension(new Extension\Controller\EditServicioAT());
         $this->loadExtension(new Extension\Controller\ListAlbaranCliente());
+        $this->loadExtension(new Extension\Controller\ListFacturaCliente());
+        $this->loadExtension(new Extension\Controller\ListPedidoCliente());
+        $this->loadExtension(new Extension\Controller\ListPresupuestoCliente());
         $this->loadExtension(new Extension\Controller\ListFabricante());
         $this->loadExtension(new Extension\Controller\ListServicioAT());
         $this->loadExtension(new Extension\Controller\NewServicioAT());
