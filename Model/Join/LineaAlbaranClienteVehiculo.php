@@ -19,15 +19,14 @@
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Model\Join;
 
-use FacturaScripts\Core\Template\JoinModel;
 use FacturaScripts\Dinamic\Model\AlbaranCliente;
 
 /**
  * Plugin TallerVehiculos
- * @author Publio César Vázquez                 <publio@aumeq.es>
+ * @author Publio César Vázquez               <publio@aumeq.es>
  */
 
-class LineaAlbaranClienteVehiculo extends JoinModel
+class LineaAlbaranClienteVehiculo extends AbstractLineaDocumentoVehiculo
 {
     public function __construct(array $data = [])
     {
@@ -35,53 +34,7 @@ class LineaAlbaranClienteVehiculo extends JoinModel
         $this->setMasterModel(new AlbaranCliente());
     }
 
-    protected function getFields(): array
-    {
-        return [
-            'idalbaran'         => 'lineasalbaranescli.idalbaran',
-            'idlinea'           => 'lineasalbaranescli.idlinea',
-            'albaran'           => 'albaranescli.codigo',
-            'fecha'             => 'albaranescli.fecha',
-            'nombrecliente'     => 'albaranescli.nombrecliente',
-            'idproducto'        => 'lineasalbaranescli.idproducto',
-            'referencia'        => 'lineasalbaranescli.referencia',
-            'descripcion'       => 'lineasalbaranescli.descripcion',
-            'cantidad'          => 'lineasalbaranescli.cantidad',
-            'servido'           => 'lineasalbaranescli.servido',
-            'pvpunitario'       => 'lineasalbaranescli.pvpunitario',
-            'dtopor'            => 'lineasalbaranescli.dtopor',
-            'dtopor2'           => 'lineasalbaranescli.dtopor2',
-            'pvpsindto'         => 'lineasalbaranescli.pvpsindto',
-            'neto'              => 'lineasalbaranescli.pvptotal',
-            'impuesto'          => 'lineasalbaranescli.iva',
-            'recargo'           => 'lineasalbaranescli.recargo',
-            'irpf'              => 'lineasalbaranescli.irpf',
-            'mostrarcantidad'   => 'lineasalbaranescli.mostrar_cantidad',
-            'mostrarprecio'     => 'lineasalbaranescli.mostrar_precio',
-            'suplido'           => 'lineasalbaranescli.suplido',
-            'idservicio'        => 'albaranescli.idservicio',
-            'idmaquina'         => 'serviciosat_maquinas.idmaquina',
-            'matricula'         => 'serviciosat_maquinas.referencia',
-            'vin'               => 'serviciosat_maquinas.numserie',
-            'vehiculo'          => 'serviciosat_maquinas.nombre',
-        ];
-    }
-
-    protected function getSQLFrom(): string
-    {
-        return 'lineasalbaranescli'
-            . ' LEFT JOIN albaranescli ON albaranescli.idalbaran = lineasalbaranescli.idalbaran'
-            . ' LEFT JOIN serviciosat ON serviciosat.idservicio = albaranescli.idservicio'
-            . ' LEFT JOIN serviciosat_maquinas ON serviciosat_maquinas.idmaquina = serviciosat.idmaquina';
-    }
-
-    protected function getTables(): array
-    {
-        return [
-            'lineasalbaranescli',
-            'albaranescli',
-            'serviciosat',
-            'serviciosat_maquinas',
-        ];
-    }
+    protected function getLineTable(): string { return 'lineasalbaranescli'; }
+    protected function getDocTable(): string { return 'albaranescli'; }
+    protected function getDocPrimaryKey(): string { return 'idalbaran'; }
 }

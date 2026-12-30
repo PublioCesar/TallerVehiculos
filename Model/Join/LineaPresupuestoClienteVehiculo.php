@@ -19,7 +19,6 @@
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Model\Join;
 
-use FacturaScripts\Core\Template\JoinModel;
 use FacturaScripts\Dinamic\Model\PresupuestoCliente;
 
 /**
@@ -27,7 +26,7 @@ use FacturaScripts\Dinamic\Model\PresupuestoCliente;
  * @author Publio César Vázquez                 <publio@aumeq.es>
  */
 
-class LineaPresupuestoClienteVehiculo extends JoinModel
+class LineaPresupuestoClienteVehiculo extends AbstractLineaDocumentoVehiculo
 {
     public function __construct(array $data = [])
     {
@@ -35,53 +34,7 @@ class LineaPresupuestoClienteVehiculo extends JoinModel
         $this->setMasterModel(new PresupuestoCliente());
     }
 
-    protected function getFields(): array
-    {
-        return [
-            'idpresupuesto'     => 'lineaspresupuestoscli.idpresupuesto',
-            'idlinea'           => 'lineaspresupuestoscli.idlinea',
-            'presupuesto'       => 'presupuestoscli.codigo',
-            'fecha'             => 'presupuestoscli.fecha',
-            'nombrecliente'     => 'presupuestoscli.nombrecliente',
-            'idproducto'        => 'lineaspresupuestoscli.idproducto',
-            'referencia'        => 'lineaspresupuestoscli.referencia',
-            'descripcion'       => 'lineaspresupuestoscli.descripcion',
-            'cantidad'          => 'lineaspresupuestoscli.cantidad',
-            'servido'           => 'lineaspresupuestoscli.servido',
-            'pvpunitario'       => 'lineaspresupuestoscli.pvpunitario',
-            'dtopor'            => 'lineaspresupuestoscli.dtopor',
-            'dtopor2'           => 'lineaspresupuestoscli.dtopor2',
-            'pvpsindto'         => 'lineaspresupuestoscli.pvpsindto',
-            'neto'              => 'lineaspresupuestoscli.pvptotal',
-            'impuesto'          => 'lineaspresupuestoscli.iva',
-            'recargo'           => 'lineaspresupuestoscli.recargo',
-            'irpf'              => 'lineaspresupuestoscli.irpf',
-            'mostrarcantidad'   => 'lineaspresupuestoscli.mostrar_cantidad',
-            'mostrarprecio'     => 'lineaspresupuestoscli.mostrar_precio',
-            'suplido'           => 'lineaspresupuestoscli.suplido',
-            'idservicio'        => 'presupuestoscli.idservicio',
-            'idmaquina'         => 'serviciosat_maquinas.idmaquina',
-            'matricula'         => 'serviciosat_maquinas.referencia',
-            'vin'               => 'serviciosat_maquinas.numserie',
-            'vehiculo'          => 'serviciosat_maquinas.nombre',
-        ];
-    }
-
-    protected function getSQLFrom(): string
-    {
-        return 'lineaspresupuestoscli'
-            . ' LEFT JOIN presupuestoscli ON presupuestoscli.idpresupuesto = lineaspresupuestoscli.idpresupuesto'
-            . ' LEFT JOIN serviciosat ON serviciosat.idservicio = presupuestoscli.idservicio'
-            . ' LEFT JOIN serviciosat_maquinas ON serviciosat_maquinas.idmaquina = serviciosat.idmaquina';
-    }
-
-    protected function getTables(): array
-    {
-        return [
-            'lineaspresupuestoscli',
-            'presupuestoscli',
-            'serviciosat',
-            'serviciosat_maquinas',
-        ];
-    }
+    protected function getLineTable(): string { return 'lineaspresupuestoscli'; }
+    protected function getDocTable(): string { return 'presupuestoscli'; }
+    protected function getDocPrimaryKey(): string { return 'idpresupuesto'; }
 }

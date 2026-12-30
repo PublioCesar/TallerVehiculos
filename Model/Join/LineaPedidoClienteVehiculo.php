@@ -19,7 +19,6 @@
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Model\Join;
 
-use FacturaScripts\Core\Template\JoinModel;
 use FacturaScripts\Dinamic\Model\PedidoCliente;
 
 /**
@@ -27,7 +26,7 @@ use FacturaScripts\Dinamic\Model\PedidoCliente;
  * @author Publio César Vázquez                 <publio@aumeq.es>
  */
 
-class LineaPedidoClienteVehiculo extends JoinModel
+class LineaPedidoClienteVehiculo extends AbstractLineaDocumentoVehiculo
 {
     public function __construct(array $data = [])
     {
@@ -35,53 +34,7 @@ class LineaPedidoClienteVehiculo extends JoinModel
         $this->setMasterModel(new PedidoCliente());
     }
 
-    protected function getFields(): array
-    {
-        return [
-            'idpedido'          => 'lineaspedidoscli.idpedido',
-            'idlinea'           => 'lineaspedidoscli.idlinea',
-            'pedido'            => 'pedidoscli.codigo',
-            'fecha'             => 'pedidoscli.fecha',
-            'nombrecliente'     => 'pedidoscli.nombrecliente',
-            'idproducto'        => 'lineaspedidoscli.idproducto',
-            'referencia'        => 'lineaspedidoscli.referencia',
-            'descripcion'       => 'lineaspedidoscli.descripcion',
-            'cantidad'          => 'lineaspedidoscli.cantidad',
-            'servido'           => 'lineaspedidoscli.servido',
-            'pvpunitario'       => 'lineaspedidoscli.pvpunitario',
-            'dtopor'            => 'lineaspedidoscli.dtopor',
-            'dtopor2'           => 'lineaspedidoscli.dtopor2',
-            'pvpsindto'         => 'lineaspedidoscli.pvpsindto',
-            'neto'              => 'lineaspedidoscli.pvptotal',
-            'impuesto'          => 'lineaspedidoscli.iva',
-            'recargo'           => 'lineaspedidoscli.recargo',
-            'irpf'              => 'lineaspedidoscli.irpf',
-            'mostrarcantidad'   => 'lineaspedidoscli.mostrar_cantidad',
-            'mostrarprecio'     => 'lineaspedidoscli.mostrar_precio',
-            'suplido'           => 'lineaspedidoscli.suplido',
-            'idservicio'        => 'pedidoscli.idservicio',
-            'idmaquina'         => 'serviciosat_maquinas.idmaquina',
-            'matricula'         => 'serviciosat_maquinas.referencia',
-            'vin'               => 'serviciosat_maquinas.numserie',
-            'vehiculo'          => 'serviciosat_maquinas.nombre',
-        ];
-    }
-
-    protected function getSQLFrom(): string
-    {
-        return 'lineaspedidoscli'
-            . ' LEFT JOIN pedidoscli ON pedidoscli.idpedido = lineaspedidoscli.idpedido'
-            . ' LEFT JOIN serviciosat ON serviciosat.idservicio = pedidoscli.idservicio'
-            . ' LEFT JOIN serviciosat_maquinas ON serviciosat_maquinas.idmaquina = serviciosat.idmaquina';
-    }
-
-    protected function getTables(): array
-    {
-        return [
-            'lineaspedidoscli',
-            'pedidoscli',
-            'serviciosat',
-            'serviciosat_maquinas',
-        ];
-    }
+    protected function getLineTable(): string { return 'lineaspedidoscli'; }
+    protected function getDocTable(): string { return 'pedidoscli'; }
+    protected function getDocPrimaryKey(): string { return 'idpedido'; }
 }

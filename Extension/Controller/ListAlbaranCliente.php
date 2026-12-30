@@ -20,8 +20,6 @@
 namespace FacturaScripts\Plugins\TallerVehiculos\Extension\Controller;
 
 use Closure;
-use FacturaScripts\Core\Tools;
-use FacturaScripts\Core\Where;
 use FacturaScripts\Plugins\TallerVehiculos\Helper\ViewHelper;
 
 /**
@@ -39,71 +37,15 @@ class ListAlbaranCliente
     public function createViews(): Closure
     {
         return function () {
-            // añadimos la nueva vista con los datos del vehículo
-            $viewName = 'ListLineaAlbaranClienteVehiculo';
-            $this->addView($viewName, 
-                'Join\LineaAlbaranClienteVehiculo', 
-                'lines', 
-                'fa-solid fa-list'
+            ViewHelper::setupLineaVehiculoView(
+                $this,
+                'ListLineaAlbaranCliente',
+                'ListLineaDocumentoClienteVehiculo',
+                'Join\LineaAlbaranClienteVehiculo',
+                'albaranescli',
+                'lineasalbaranescli',
+                'delivery-note'
             );
-
-            // campos incluidos en la barra de búsqueda
-            $this->addSearchFields($viewName, [
-                'serviciosat_maquinas.referencia',
-                'serviciosat_maquinas.nombre',
-                'serviciosat_maquinas.numserie',
-                'lineasalbaranescli.referencia',
-                'lineasalbaranescli.descripcion',
-                'albaranescli.codigo',
-                'albaranescli.nombrecliente',
-            ]);
-
-            // opciones de ordenación
-            $this->addOrderBy($viewName, ['albaran'], 'delivery-note');
-            $this->addOrderBy($viewName, ['fecha'], 'date', 2);
-            $this->addOrderBy($viewName, ['vin'], 'vehicle-identication-number');
-            $this->addOrderBy($viewName, ['matricula'], 'tuition');
-            $this->addOrderBy($viewName, ['referencia'], 'reference');
-            $this->addOrderBy($viewName, ['descripcion'], 'description');
-            $this->addOrderBy($viewName, ['cantidad'], 'quantity');
-            $this->addOrderBy($viewName, ['servido'], 'quantity-served');
-            $this->addOrderBy($viewName, ['neto'], 'net');
-
-            // filtros superiores
-            $this->addFilterPeriod($viewName, 'fecha', 'period', 'albaranescli.fecha');
-
-            $vehicles = $this->codeModel->all('serviciosat_maquinas', 'idmaquina', 'referencia');
-            $this->addFilterSelect($viewName, 'idmaquina', 'vehicle', 'serviciosat_maquinas.idmaquina', $vehicles);
-
-            $where = [Where::eq('activo', true)];
-            $impuestos = $this->codeModel->all('impuestos', 'codimpuesto', 'descripcion', true, $where);
-            $this->addFilterSelect($viewName, 'impuesto', 'tax', 'lineasalbaranescli.codimpuesto', $impuestos);
-
-            $stockModes = [
-                ['code' => '-2', 'description' => Tools::trans('book')],
-                ['code' => '-1', 'description' => Tools::trans('subtract')],
-                ['code' => '0',  'description' => Tools::trans('do-nothing')],
-                ['code' => '1',  'description' => Tools::trans('add')],
-                ['code' => '2',  'description' => Tools::trans('foresee')],
-            ];
-            $this->addFilterSelect($viewName, 'actualizastock', 'stock', 'lineasalbaranescli.actualizastock', $stockModes);
-
-            $this->addFilterNumber($viewName, 'cantidad-gt', 'quantity', 'cantidad', '>=');
-            $this->addFilterNumber($viewName, 'cantidad-lt', 'quantity', 'cantidad', '<=');
-            $this->addFilterNumber($viewName, 'servido-gt', 'quantity-served', 'servido', '>=');
-            $this->addFilterNumber($viewName, 'servido-lt', 'quantity-served', 'servido', '<=');
-            $this->addFilterNumber($viewName, 'dtopor-gt', 'discount', 'dtopor', '>=');
-            $this->addFilterNumber($viewName, 'dtopor-lt', 'discount', 'dtopor', '<=');
-            $this->addFilterNumber($viewName, 'neto-gt', 'net', 'pvptotal', '>=');
-            $this->addFilterNumber($viewName, 'neto-lt', 'net', 'pvptotal', '<=');
-
-            $this->addFilterCheckbox($viewName, 'sinreferencia', 'no-reference', 'lineasalbaranescli.referencia', 'IS', null);
-            $this->addFilterCheckbox($viewName, 'recargo', 'surcharge', 'lineasalbaranescli.recargo', '<>', 0);
-            $this->addFilterCheckbox($viewName, 'retencion', 'retention', 'lineasalbaranescli.codretencion', 'IS NOT', null);
-            $this->addFilterCheckbox($viewName, 'suplido', 'supplied', 'lineasalbaranescli.suplido', '<>', 0);
-
-            // reemplaza la vista original en su misma posición
-            ViewHelper::replaceView($this, 'ListLineaAlbaranCliente', $viewName);
         };
     }
 }
