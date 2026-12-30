@@ -121,22 +121,14 @@ class ServiceToInvoice
                     $observaciones .= ($observaciones !== '' ? "\n" : '')
                         . Tools::trans('vehicle')
                         . ': ';
-//                        . ': ' . $machine->referencia       //matrícula
-//                        . ' ' . $machine->nombre;
 
                     if ($expandir){
-//                        $observaciones .= ' - ' . $service->odometro
-//                            . ' ' . $machine->unidadodometro
-//                            . "\n" . '· ' . Tools::trans('vehicle-identication-number') . ': ' . $machine->numserie; //vin
                         $observaciones .= $machine->nombre
                             . ' - ' . $service->odometro
                             . ' ' . $machine->unidadodometro
                             . "\n" . '· ' . $machine->referencia . ' (' . $machine->numserie . ')'; //matrícula (vin)
 
                     }else{ 
-//                        $observaciones .= ' ' . $machine->numserie  //vin
-//                            . ' - ' . $service->odometro
-//                            . ' ' . $machine->unidadodometro;
                         $observaciones .= ($machine->referencia ? $machine->referencia . ' ' : '')    //matrícula
                             . $machine->nombre
                             . ($machine->numserie ? ' ' . $machine->numserie: '')    //vin
@@ -148,7 +140,6 @@ class ServiceToInvoice
             return $observaciones;
         };
     }
-
 
     protected function lineService(): Closure
     {
@@ -179,20 +170,14 @@ class ServiceToInvoice
                     . Tools::trans('solution')
                     . "\n" . $service->solucion;
             }
-            return $newLine;
-        };
-    }
-/*
-    protected function lineWork(): Closure
-    {
-        return function ($doc, $work, $newLine) {
-            if ($work->dtopor) {
-                $newLine->dtopor = $work->dtopor;
+
+            if (empty($newLine->descripcion)) {
+                $newLine = new class { public function save(): bool { return true; } };
             }
             return $newLine;
         };
     }
-*/
+
     public function createViews(): Closure
     {
         return function() {

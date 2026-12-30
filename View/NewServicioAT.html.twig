@@ -1,0 +1,222 @@
+{% extends "@PluginServicios/NewServicioAT.html.twig" %}
+
+{% block body %}
+    {{parent()}}
+    
+    <!-- Modal new customer -->
+    {% block modalNewCustomer %}
+        <div class="modal fade" id="newCustomerModal" tabindex="-1" aria-labelledby="newCustomerModalLabel" 
+                aria-hidden="true">
+            <div class="modal-dialog modal-dialog-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="newCustomerModalLabel">
+                            <i class="fa-solid fa-user-plus me-1"></i> {{ trans('new-customer') | capitalize }}
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="{{ trans('close') }}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-2">
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('name') }}
+                                    <input type="text" name="name" class="form-control" maxlength="100" required/>
+                                </div>
+                            </div>
+                        <!-- TallerVehiculos inicio-->
+                        </div>
+                        <div class="row g-2">
+                        <!-- TallerVehiculos fin-->
+                            <!-- TallerVehiculos inicio-->
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('type') }}
+                                    <select name="fiscal-mode" class="form-select" required>
+                                        <option value="1">{{ trans('is-person') }}</option>
+                                        <option value="0">{{ trans('company') }}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- TallerVehiculos fin-->
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('cifnif') }}
+                                    <input type="text" name="cifnif" class="form-control" maxlength="30"
+                                            oninput="document.getElementById('newCustomerCifnifConfirmed').value = '0'"/>
+                                    <input type="hidden" id="newCustomerCifnifConfirmed" name="cifnif_confirmed" value="0"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('phone') }}
+                                    <input type="text" name="phone1" class="form-control" maxlength="30"/>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('phone2') }}
+                                    <input type="text" name="phone2" class="form-control" maxlength="30"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            {{ trans('email') }}
+                            <input type="email" name="email" class="form-control" maxlength="100"/>
+                        </div>
+                        <div class="mb-3">
+                            {{ trans('address') }}
+                            <input type="text" name="address" class="form-control" maxlength="100"/>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('zip-code') }}
+                                    <input type="text" name="zip" class="form-control" maxlength="10"/>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('city') }}
+                                    <input list="cities" name="city" class="form-control" maxlength="100"/>
+                                    <datalist id="cities">
+                                        {% for city in fsc.codeModel.all('ciudades','ciudad','ciudad',false) %}
+                                        <option value="{{ city.code }}">
+                                            {% endfor %}
+                                    </datalist>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('province') }}
+                                    <input list="provinces" name="province" class="form-control" maxlength="100"/>
+                                    <datalist id="provinces">
+                                        {% for province in fsc.codeModel.all('provincias','provincia','provincia',false) %}
+                                        <option value="{{ province.code }}">
+                                            {% endfor %}
+                                    </datalist>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="mb-3">
+                                    {{ trans('country') }}
+                                    <select name="country" class="form-select" required>
+                                        {% for country in fsc.codeModel.all('paises','codpais','nombre',false) %}
+                                            {% if country.code == settings('default','codpais') %}
+                                                <option value="{{ country.code }}" selected>
+                                                    {{ country.description }}
+                                                </option>
+                                            {% else %}
+                                                <option value="{{ country.code }}">{{ country.description }}</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        {% for item in getIncludeViews('NewServicioAT', 'newCustomerModal') %}
+                            {% include item['path'] %}
+                        {% endfor %}
+                    </div>
+                    <div class="modal-footer p-2">
+                        <button type="button" class="btn btn-lg w-100 btn-success btn-spin-action"
+                                onclick="saveNewCustomer()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> {{ trans('save') }}
+                        </button>
+                        <button type="button" class="btn w-100 btn-outline-secondary btn-spin-action"
+                                onclick="showModalCustomer()">
+                            <i class="fa-solid fa-arrow-left me-1"></i> {{ trans('change-customer') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endblock %}
+
+    <!-- Modal new machine customer -->
+    {% block modalNewMachine %}
+        <div class="modal fade" id="newMachineModal" tabindex="-1" aria-labelledby="newMachineModalLabel"
+                aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="newMachineModalLabel">
+                            <i class="fa-solid fa-laptop-medical me-1"></i> {{ trans('new-machine') }}
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="{{ trans('close') }}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <!-- TallerVehiculos inicio-->
+                            {{ trans('vehicle') }}
+                            <!-- TallerVehiculos fin-->
+                            <input type="text" name="name" class="form-control" maxlength="100" required/>
+                        </div>
+                        <div class="mb-3">
+                            <!-- TallerVehiculos inicio-->
+                            {{ trans('vehicle-identication-number') }}
+                            <!-- TallerVehiculos fin-->
+                            <input type="text" name="serial_number" class="form-control" maxlength="100"/>
+                        </div>
+                        <!-- TallerVehiculos inicio-->
+                        <div class="mb-3">
+                            {{ trans('tuition') }}
+                            <input type="text" name="reference" class="form-control" maxlength="100"/>
+                        </div>
+                        <!-- TallerVehiculos fin-->
+                        <div class="mb-3">
+                            {{ trans('manufacturer') }}
+                            <select name="manufacturer" class="form-select" required>
+                                <!-- TallerVehiculos inicio-->
+                                {% for manufacture in fsc.getFabricantesVehiculos() %}
+                                    <option value="{{ manufacture.codfabricante }}">{{ manufacture.nombre }}</option>
+                                {% endfor %}
+                                <!-- TallerVehiculos fin-->
+                            </select>
+                        </div>
+                        <!-- TallerVehiculos inicio-->
+                        <div class="mb-3">
+                            {{ trans('fabrication-date') }}
+                            <input type="date" name="fabrication-date" class="form-control"/>
+                        </div>
+                        <div class="mb-3">
+                            {{ trans('odometer-unit') }}
+                            <select name="odometer-unit" class="form-select" required>
+                                <option value="Kmh">{{ trans('kilometers-per-hour') }}</option>
+                                <option value="h">{{ trans('hours') }}</option>
+                                <option value="Mph">{{ trans('miles-per-hour') }}</option>
+                            </select>
+                        </div>
+                        <!-- TallerVehiculos fin-->
+                        <div class="mb-3">
+                            {{ trans('description') }}
+                            <textarea name="description" class="form-control" maxlength="100"></textarea>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" name="active" id="newMachineActive" class="form-check-input" checked/>
+                            <label class="form-check-label" for="newMachineActive">{{ trans('active') }}</label>
+                        </div>
+                        {% for item in getIncludeViews('NewServicioAT', 'newMachineModal') %}
+                            {% include item['path'] %}
+                        {% endfor %}
+                    </div>
+                    <div class="modal-footer p-2">
+                        <button type="button" class="btn btn-lg w-100 btn-success btn-spin-action"
+                                onclick="saveNewMachine()">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> {{ trans('save') }}
+                        </button>
+                        <button type="button" class="btn w-100 btn-outline-secondary btn-spin-action"
+                                onclick="showModalMachine()">
+                            <i class="fa-solid fa-arrow-left me-1"></i> {{ trans('change-machine') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endblock %}
+{% endblock %}
