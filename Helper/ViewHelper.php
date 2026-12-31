@@ -19,10 +19,10 @@
 
 namespace FacturaScripts\Plugins\TallerVehiculos\Helper;
 
-
+use Closure;
+use FacturaScripts\Core\Lib\ExtendedController\EditController;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
-
 
 /**
  * Plugin TallerVehiculos
@@ -31,6 +31,11 @@ use FacturaScripts\Core\Where;
 
 class ViewHelper
 {
+    /**
+     * Personaliza lineas de presupuestos, pedidos, albaranes y facturas con el objetivo
+     * de incluir datos de vehículos relaccionados en cada linea, en los filtros y en las
+     * opciones de ordenación disponibles
+     */
     public static function setupLineaVehiculoView(
         object $controller,
         string $oldViewName,
@@ -38,20 +43,41 @@ class ViewHelper
         string $modelName,
         string $docTable,
         string $lineTable,
-        string $docLabel = 'code'
+        string $docLabel = 'code',
+        string $tabTitle = 'lines',
+        string $tabGroup = ''
     ): void {
-        $setup = function () use ($oldViewName, $newViewName, $modelName, $docTable, $lineTable, $docLabel) {
+        $setup = function () use ($oldViewName, $newViewName, $modelName, $docTable, $lineTable, $docLabel, $tabTitle, $tabGroup) {
             /** @var \FacturaScripts\Core\Lib\ExtendedController\ListController $this */
-            $this->addView($newViewName, $modelName, 'lines', 'fa-solid fa-list');
+
+            // usamos siempre el nombre del XML único para cargar la vista
+            $xmlViewName = 'ListLineaDocumentoClienteVehiculo';
+
+            if ($this instanceof EditController) {
+                $this->addListView($xmlViewName, $modelName, $tabTitle, 'fa-solid fa-cubes');
+            } else {
+                $this->addView($xmlViewName, $modelName, $tabTitle, 'fa-solid fa-list');
+            }
+
+            // renombramos la clave de la vista a $newViewName para evitar colisiones
+            if ($xmlViewName !== $newViewName && isset($this->views[$xmlViewName])) {
+                $view = $this->views[$xmlViewName];
+                $view->name = $newViewName;
+                unset($this->views[$xmlViewName]);
+                $this->views[$newViewName] = $view;
+            }
+
+            // Obtenemos la instancia de ListView directamente
+            $listView = $this->listView($newViewName);
 
             // cambia el título de la columna 'code' por $docLabel
-            $column = $this->views[$newViewName]->columnForName('code');
+            $column = $listView->columnForName('code');
             if ($column) {
                 $column->title = $docLabel;
             }
             
             // campos incluidos en la barra de búsqueda
-            $this->addSearchFields($newViewName, [
+            $listView->addSearchFields([
                 'serviciosat_maquinas.referencia',
                 'serviciosat_maquinas.nombre',
                 'serviciosat_maquinas.numserie',
@@ -62,25 +88,25 @@ class ViewHelper
             ]);
 
             // opciones de ordenación
-            $this->addOrderBy($newViewName, ['codigo'], $docLabel);
-            $this->addOrderBy($newViewName, ['fecha'], 'date', 2);
-            $this->addOrderBy($newViewName, ['vin'], 'vehicle-identication-number');
-            $this->addOrderBy($newViewName, ['matricula'], 'tuition');
-            $this->addOrderBy($newViewName, ['referencia'], 'reference');
-            $this->addOrderBy($newViewName, ['descripcion'], 'description');
-            $this->addOrderBy($newViewName, ['cantidad'], 'quantity');
-            $this->addOrderBy($newViewName, ['servido'], 'quantity-served');
-            $this->addOrderBy($newViewName, ['neto'], 'net');
+            $listView->addOrderBy(['codigo'], $docLabel)
+                ->addOrderBy(['fecha'], 'date', 2)
+                ->addOrderBy(['vin'], 'vehicle-identication-number')
+                ->addOrderBy(['matricula'], 'tuition')
+                ->addOrderBy(['referencia'], 'reference')
+                ->addOrderBy(['descripcion'], 'description')
+                ->addOrderBy(['cantidad'], 'quantity')
+                ->addOrderBy(['servido'], 'quantity-served')
+                ->addOrderBy(['neto'], 'net');
 
             // filtros superiores
-            $this->addFilterPeriod($newViewName, 'fecha', 'period', "$docTable.fecha");
+            $listView->addFilterPeriod('fecha', 'period', "$docTable.fecha");
 
             $vehicles = $this->codeModel->all('serviciosat_maquinas', 'idmaquina', 'referencia');
-            $this->addFilterSelect($newViewName, 'idmaquina', 'vehicle', 'serviciosat_maquinas.idmaquina', $vehicles);
+            $listView->addFilterSelect('idmaquina', 'vehicle', 'serviciosat_maquinas.idmaquina', $vehicles);
 
             $where = [Where::eq('activo', true)];
             $impuestos = $this->codeModel->all('impuestos', 'codimpuesto', 'descripcion', true, $where);
-            $this->addFilterSelect($newViewName, 'impuesto', 'tax', "$lineTable.codimpuesto", $impuestos);
+            $listView->addFilterSelect('impuesto', 'tax', "$lineTable.codimpuesto", $impuestos);
 
             $stockModes = [
                 ['code' => '-2', 'description' => Tools::trans('book')],
@@ -89,46 +115,72 @@ class ViewHelper
                 ['code' => '1', 'description' => Tools::trans('add')],
                 ['code' => '2', 'description' => Tools::trans('foresee')],
             ];
-            $this->addFilterSelect($newViewName, 'actualizastock', 'stock', "$lineTable.actualizastock", $stockModes);
+            $listView->addFilterSelect('actualizastock', 'stock', "$lineTable.actualizastock", $stockModes);
 
-            $this->addFilterNumber($newViewName, 'cantidad-gt', 'quantity', 'cantidad', '>=');
-            $this->addFilterNumber($newViewName, 'cantidad-lt', 'quantity', 'cantidad', '<=');
-            $this->addFilterNumber($newViewName, 'servido-gt', 'quantity-served', 'servido', '>=');
-            $this->addFilterNumber($newViewName, 'servido-lt', 'quantity-served', 'servido', '<=');
-            $this->addFilterNumber($newViewName, 'dtopor-gt', 'discount', 'dtopor', '>=');
-            $this->addFilterNumber($newViewName, 'dtopor-lt', 'discount', 'dtopor', '<=');
-            $this->addFilterNumber($newViewName, 'neto-gt', 'net', 'pvptotal', '>=');
-            $this->addFilterNumber($newViewName, 'neto-lt', 'net', 'pvptotal', '<=');
+            $listView->addFilterNumber('cantidad-gt', 'quantity', 'cantidad', '>=')
+                ->addFilterNumber('cantidad-lt', 'quantity', 'cantidad', '<=')
+                ->addFilterNumber('servido-gt', 'quantity-served', 'servido', '>=')
+                ->addFilterNumber('servido-lt', 'quantity-served', 'servido', '<=')
+                ->addFilterNumber('dtopor-gt', 'discount', 'dtopor', '>=')
+                ->addFilterNumber('dtopor-lt', 'discount', 'dtopor', '<=')
+                ->addFilterNumber('neto-gt', 'net', 'pvptotal', '>=')
+                ->addFilterNumber('neto-lt', 'net', 'pvptotal', '<=');
 
-            $this->addFilterCheckbox($newViewName, 'sinreferencia', 'no-reference', "$lineTable.referencia", 'IS', null);
-            $this->addFilterCheckbox($newViewName, 'recargo', 'surcharge', "$lineTable.recargo", '<>', 0);
-            $this->addFilterCheckbox($newViewName, 'retencion', 'retention', "$lineTable.codretencion", 'IS NOT', null);
-            $this->addFilterCheckbox($newViewName, 'suplido', 'supplied', "$lineTable.suplido", '<>', 0);
+            $listView->addFilterCheckbox('sinreferencia', 'no-reference', "$lineTable.referencia", 'IS', null)
+                ->addFilterCheckbox('recargo', 'surcharge', "$lineTable.recargo", '<>', 0)
+                ->addFilterCheckbox('retencion', 'retention', "$lineTable.codretencion", 'IS NOT', null)
+                ->addFilterCheckbox('suplido', 'supplied', "$lineTable.suplido", '<>', 0);
 
             // reemplaza la vista original en su misma posición
-            ViewHelper::replaceView($this, $oldViewName, $newViewName);
+            if (!empty($oldViewName)) {
+                ViewHelper::replaceView($this, $oldViewName, $newViewName, $tabGroup);
+            }
         };
 
-        // Ejecuta el closure dentro del ámbito protegido de $controller
-        $setup->call($controller);
+        // ejecuta el closure dentro del ámbito protegido de $controller
+//        $setup->call($controller);
+
+        // vincula tanto $this como el ámbito protegido de la clase del controlador
+        $boundSetup = Closure::bind($setup, $controller, get_class($controller));
+        $boundSetup();
     }
 
-    public static function replaceView(object $controller, string $oldViewName, string $newViewName): void
-    {
-        if (!isset($controller->views[$newViewName])) {
-            return;
-        }
+    /**
+     * Sustituye una vista por otra. Preparado para EditView y ListView
+     * Si la vista antigüa pertenece a un grupo o se incluye como parámetro $tabGroup,
+     * la nueva vista será asignada a dicho grupo
+     */
+    public static function replaceView(
+        object $controller,
+        string $oldViewName,
+        string $newViewName,
+        string $tabGroup = ''
+    ): void {
+        $replace = function () use ($oldViewName, $newViewName, $tabGroup) {
+            if (!isset($this->views[$newViewName])) {
+                return;
+            }
+            $pos = array_search($oldViewName, array_keys($this->views), true);
+            if ($pos === false) {
+                return;
+            }
 
-        $pos = array_search($oldViewName, array_keys($controller->views), true);
-        if ($pos === false) {
-            return;
-        }
+            // Si se pasa $tabGroup o la vista original tenía grupo, se asigna a la nueva vista
+            if (method_exists($this, 'setTabGroup')) {
+                $group = $tabGroup ?: (method_exists($this, 'getTabGroup') ? $this->getTabGroup($oldViewName) : '');
+                if (!empty($group)) {
+                    $this->setTabGroup($newViewName, $group);
+                }
+            }
 
-        $nuevaVista = [$newViewName => $controller->views[$newViewName]];
-        unset($controller->views[$newViewName]);
+            $nuevaVista = [$newViewName => $this->views[$newViewName]];
+            unset($this->views[$newViewName]);
+            $this->views = array_slice($this->views, 0, $pos, true)
+                + $nuevaVista
+                + array_slice($this->views, $pos + 1, null, true);
+        };
 
-        $controller->views = array_slice($controller->views, 0, $pos, true)
-            + $nuevaVista
-            + array_slice($controller->views, $pos + 1, null, true);
+        $boundReplace = Closure::bind($replace, $controller, get_class($controller));
+        $boundReplace();
     }
 }

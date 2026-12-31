@@ -23,6 +23,7 @@ use Closure;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\CodeModel;
+use FacturaScripts\Plugins\TallerVehiculos\Helper\ViewHelper;
 
 /**
  * Para modificar el comportamiento o añadir pestañas o secciones a controladores de otros plugins (o del core)
@@ -49,12 +50,19 @@ class EditCliente
         return function() {
             // tu código aquí
             // createViews() se ejecuta una vez realizado el createViews() del controlador.
-/*
-            $where = [Where::eq('fabricavehiculos', true)];
-            $manufacturers = CodeModel::all('fabricantes', 'codfabricante', 'nombre', true, $where);
-            $this->listView('ListMaquinaAT')
-                ->addFilterSelect('codfabricante', 'manufacturer', 'codfabricante', $manufacturers);
-*/                
+            ViewHelper::setupLineaVehiculoView(
+                $this,                                  //controlador
+                'ListLineaFacturaCliente',              //nombre de la vista actual (XMLview)
+                'ListLineaDocumentoClienteVehiculo',    //nombre de la nueva vista (XMLview)
+                'Join\LineaFacturaClienteVehiculo',     //nombre del modelo
+                'facturascli',                          //tabla del documento
+                'lineasfacturascli',                    //tabla de las lines
+                'invoice',                              //etiqueta del documento
+                'products',                             //título de la pestaña
+                'sales'                                 //nombre del grupo
+            );
+
+            $this->tab('ListLineaDocumentoClienteVehiculo')->disableColumn('customer');               
         };
     }
 
@@ -81,6 +89,13 @@ class EditCliente
             // tu código aquí
             // loadData() se ejecuta tras el loadData() del controlador. Recibe los parámetros $viewName y $view.
             switch ($viewName) {
+                case 'ListLineaDocumentoClienteVehiculo':
+                    // pestaña Productos, al sustituir ListLineaFacturaCliente por ListLineaDocumentoClienteVehiculo
+                    // tenemos que cargar los datos en la nueva pestaña
+                    $codcliente = $this->getViewModelValue($this->getMainViewName(), 'codcliente');
+                    $where = [Where::eq('facturascli.codcliente', $codcliente)];
+                    $view->loadData('', $where);                  
+                    break;
                 case 'ListMaquinaAT':   
                     // pestaña ListMaquinaAT, personalizamos filtros y rotulos del desplegable de ordenación
                     foreach ($this->views[$viewName]->orderOptions as &$option) {
